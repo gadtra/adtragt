@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adtra — Belajar 21 Bahasa, Ujian 50 Soal & Studio Avatar 2D</title>
+  <!-- Memuat Tailwind CSS untuk layout responsif dan utilitas modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat Google Font Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            surface: {
+              base: '#090d16',
+              card: '#111827',
+              elevated: '#151f32',
+              code: '#070b12',
+            },
+            accent: {
+              indigo: '#818cf8',
+              indigoDeep: '#4f46e5',
+              teal: '#2dd4bf',
+            }
+          },
+          keyframes: {
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(14px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          },
+          animation: {
+            floatSlow: 'floatSlow 4s ease-in-out infinite',
+            fadeUp: 'fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d16;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .code-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .code-scroll::-webkit-scrollbar-track {
+      background: #070b12;
+      border-radius: 9999px;
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: #273449;
+      border-radius: 9999px;
+    }
+    .code-scroll::-webkit-scrollbar-thumb:hover {
+      background: #3b4d6b;
+    }
+
+    @keyframes adtraPressPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+    .adtra-click-pop {
+      animation: adtraPressPop 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes avatarPetBounce {
+      0% { transform: scale(1) rotate(0deg); }
+      28% { transform: scale(1.06, 0.94) rotate(-3deg); }
+      58% { transform: scale(0.96, 1.04) rotate(3deg); }
+      82% { transform: scale(1.02, 0.99) rotate(-1deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .avatar-pet-react {
+      animation: avatarPetBounce 460ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes bubbleFloatOut {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.84); }
+      18% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -28px) scale(0.92); }
+    }
+    .avatar-speech-pop {
+      animation: bubbleFloatOut 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#090d16] text-[#e2e8f0] selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Toast Non-Blocking (Pengganti alert) -->
+  <div
+    id="adtra-toast"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl bg-[#151f32] border border-slate-400/25 text-xs sm:text-sm font-semibold text-slate-100 shadow-xl transition-all duration-200"
+  ></div>
+
+  <!-- Navbar Atas (Muncul di Katalog, Detail, Ujian, dan Avatar) -->
+  <header id="app-navbar" class="hidden sticky top-0 z-40 bg-[#0b0f17]/90 backdrop-blur-md border-b border-slate-400/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <button
+        type="button"
+        onclick="navigateTo('splash')"
+        class="flex items-center gap-2.5 text-left group focus:outline-none p-1 rounded-xl hover:bg-slate-800/60 transition cursor-pointer shrink-0"
+        title="Kembali ke Halaman Awal Adtra"
+      >
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500/80 via-slate-700 to-teal-600/80 border border-slate-400/20 flex items-center justify-center text-slate-100 shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-100">Adtra</span>
+          <span class="hidden md:inline-block ml-1.5 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/20">21 Bahasa</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button
+          type="button"
+          onclick="navigateTo('catalog')"
+          class="px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-indigo-300 hover:bg-slate-800/70 transition cursor-pointer"
+        >
+          Daftar Bahasa
+        </button>
+
+        <button
+          id="nav-avatar-btn"
+          type="button"
+          onclick="navigateTo('avatar')"
+          class="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-2xl bg-[#111827] hover:bg-[#151f32] border border-slate-400/20 hover:border-indigo-400/40 transition cursor-pointer"
+          title="Buka Studio Avatar Hewan Lucu 2D & Toko Item"
+        >
+          <span id="navbar-mini-avatar" class="w-7 h-7 rounded-xl bg-[#070b12] border border-slate-400/15 flex items-center justify-center overflow-hidden shrink-0"></span>
+          <span class="hidden sm:inline text-xs font-bold text-slate-200">Avatar &amp; Toko</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-extrabold bg-teal-500/15 text-teal-300 border border-teal-400/25">
+            <span id="navbar-points-value">0</span>
+            <span>Poin</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. HALAMAN AWAL (SPLASH / WELCOME SCREEN) -->
+  <main id="view-splash" class="flex-1 flex flex-col justify-center items-center relative bg-grid-pattern px-4 sm:px-6 py-12">
+    <div class="absolute top-16 left-1/2 -translate-x-1/2 w-80 sm:w-[34rem] h-80 sm:h-[34rem] bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-3xl mx-auto text-center animate-fadeUp">
+      <div class="inline-flex flex-col items-center mb-7">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-indigo-500/40 via-slate-700/40 to-teal-500/40 p-0.5 shadow-xl shadow-black/40 animate-floatSlow">
+          <div class="w-full h-full bg-[#111827] border border-slate-400/15 rounded-[22px] flex items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 via-transparent to-teal-500/10"></div>
+            <svg class="w-11 h-11 sm:w-12 sm:h-12 text-indigo-300 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+          </div>
+        </div>
+        <span class="mt-3.5 inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-[#111827] text-slate-300 border border-slate-400/15">
+          <span class="w-2 h-2 rounded-full bg-teal-400/90"></span>
+          Platform Belajar Sintaks Interaktif — Adtra
+        </span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-100 leading-[1.12] mb-5">
+        Ayo Belajar Bersama <span class="bg-gradient-to-r from-indigo-300 via-slate-200 to-teal-300 bg-clip-text text-transparent">Adtra</span>
+      </h1>
+
+      <p class="text-base sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed mb-9">
+        Kuasai 21 bahasa pemrograman (termasuk Bahasa Jawa <code class="text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded-lg text-sm">.jw</code> dengan 82 sintaks) dari nol hingga paham sintaks dasarnya.
+      </p>
+
+      <div class="flex flex-col items-center justify-center gap-4">
+        <button
+          id="btn-mulai-belajar"
+          type="button"
+          onclick="navigateTo('catalog')"
+          class="group inline-flex items-center justify-center gap-3 px-8 py-4 sm:px-10 sm:py-4.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-slate-100 border border-indigo-400/30 font-bold text-base sm:text-lg shadow-lg shadow-indigo-950/70 transition-all duration-200 cursor-pointer"
+        >
+          <span>Mulai Belajar</span>
+          <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-12 pt-8 border-t border-slate-400/15 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left max-w-2xl mx-auto">
+        <div class="bg-[#111827]/90 border border-slate-400/15 rounded-2xl p-4">
+          <div class="text-sm font-bold text-slate-100 mb-0.5">21 Bahasa + Jawa (.jw)</div>
+          <p class="text-xs sm:text-sm text-slate-400">Termasuk Bahasa Jawa (.jw) dengan 82 sintaks lengkap, Python, JS, Luau, C++ &amp; lainnya.</p>
+        </div>
+        <div class="bg-[#111827]/90 border border-slate-400/15 rounded-2xl p-4">
+          <div class="text-sm font-bold text-slate-100 mb-0.5">Ujian 50 Soal Interaktif</div>
+          <p class="text-xs sm:text-sm text-slate-400">Uji pemahamanmu untuk meraih poin (+50 atau +100) di setiap bahasa.</p>
+        </div>
+        <div class="bg-[#111827]/90 border border-slate-400/15 rounded-2xl p-4">
+          <div class="text-sm font-bold text-slate-100 mb-0.5">Studio Avatar Hewan 2D</div>
+          <p class="text-xs sm:text-sm text-slate-400">Pilih 6 spesies lucu &amp; beli baju, topi, aksesori, atau latar pakai poin.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2. HALAMAN PILIHAN BAHASA (21 BAHASA + SEARCH BAR) -->
+  <section id="view-catalog" class="hidden flex-1 py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-300 bg-indigo-500/10 border border-indigo-400/20 px-3 py-1 rounded-full mb-2">
+            Katalog Bahasa Pemrograman
+          </span>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-100 tracking-tight">
+            Pilih Bahasa yang Mau Kamu Pelajari
+          </h2>
+          <p class="text-sm sm:text-base text-slate-400 mt-1.5">
+            Klik salah satu kartu di bawah untuk melihat profil, sejarah, cara kerja, dan kamus sintaks dasarnya.
+          </p>
+        </div>
+
+        <div class="w-full md:w-96 flex flex-col gap-2">
+          <div class="relative flex items-center">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input
+              id="search-language-input"
+              type="text"
+              placeholder="Cari bahasa, kata kunci, atau fungsi..."
+              oninput="handleSearchInput(this.value)"
+              class="w-full pl-11 pr-10 py-3 rounded-2xl bg-[#111827] border border-slate-400/15 focus:border-indigo-400/60 focus:ring-4 focus:ring-indigo-500/15 text-sm sm:text-base text-slate-100 placeholder-slate-500 outline-none transition"
+            />
+            <button
+              id="btn-clear-search"
+              type="button"
+              onclick="resetSearch()"
+              title="Hapus pencarian"
+              class="hidden absolute right-2.5 p-1.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+            <span id="search-result-counter">Menampilkan 21 dari 21 bahasa</span>
+            <button
+              id="btn-reset-filter-text"
+              type="button"
+              onclick="resetSearch()"
+              class="hidden text-indigo-300 hover:text-indigo-200 font-semibold underline cursor-pointer"
+            >
+              Reset Pencarian
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="languages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+
+      <div id="empty-search-state" class="hidden bg-[#111827] border border-slate-400/15 rounded-3xl p-10 text-center max-w-lg mx-auto my-8">
+        <h3 class="text-lg font-bold text-slate-100 mb-1">Bahasa tidak ditemukan</h3>
+        <p id="empty-search-query-text" class="text-sm text-slate-400 mb-5">
+          Coba cari kata kunci lain seperti Jawa, Python, Luau, HTML, atau SQL.
+        </p>
+        <button
+          type="button"
+          onclick="resetSearch()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-100 font-semibold text-sm transition cursor-pointer"
+        >
+          <span>Reset Pencarian</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. HALAMAN MATERI & TUTORIAL BAHASA (DINAMIS) -->
+  <section id="view-detail" class="hidden flex-1 py-7 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onclick="navigateTo('catalog')"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-slate-800/80 text-slate-200 border border-slate-400/15 font-semibold text-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Kembali ke Daftar Bahasa</span>
+        </button>
+
+        <span id="detail-syntax-count-pill" class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-400/20"></span>
+      </div>
+
+      <div id="detail-content-container" class="space-y-8"></div>
+    </div>
+  </section>
+
+  <!-- 4. HALAMAN UJIAN 50 SOAL PER BAHASA -->
+  <section id="view-quiz" class="hidden flex-1 py-7 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-[#111827] border border-slate-400/15 rounded-2xl p-4">
+        <button
+          type="button"
+          onclick="exitQuizToDetail()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0b0f17] hover:bg-slate-800 text-slate-300 border border-slate-400/15 text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <span>&larr; Keluar ke Materi</span>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
+          <span id="quiz-lang-badge" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/25"></span>
+          <span id="quiz-progress-badge" class="px-3 py-1.5 rounded-xl bg-[#0b0f17] text-slate-200 border border-slate-400/15">Soal 1/50</span>
+          <span id="quiz-correct-counter" class="px-3 py-1.5 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-400/25">Benar: 0</span>
+        </div>
+      </div>
+
+      <div id="quiz-question-card" class="bg-[#111827] border border-slate-400/15 rounded-3xl p-6 sm:p-8 space-y-6"></div>
+
+      <div id="quiz-nav-controls" class="flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="btn-prev-question"
+          type="button"
+          onclick="changeQuizQuestion(quizState.currentIndex - 1)"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-slate-800 text-slate-200 border border-slate-400/15 text-sm font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <span>&larr; Sebelumnya</span>
+        </button>
+
+        <button
+          id="btn-finish-quiz"
+          type="button"
+          onclick="requestFinishQuiz()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-100 border border-indigo-400/30 text-sm font-bold transition cursor-pointer"
+        >
+          <span>Selesaikan Ujian</span>
+        </button>
+
+        <button
+          id="btn-next-question"
+          type="button"
+          onclick="changeQuizQuestion(quizState.currentIndex + 1)"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-slate-800 text-slate-200 border border-slate-400/15 text-sm font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <span>Berikutnya &rarr;</span>
+        </button>
+      </div>
+
+      <div id="quiz-unanswered-confirm" class="hidden bg-[#151f32] border border-amber-400/30 rounded-2xl p-5 space-y-3">
+        <div class="text-sm sm:text-base font-bold text-amber-200" id="quiz-unanswered-text">
+          Masih ada soal yang belum dijawab.
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300">
+          Soal yang belum dijawab akan dianggap salah saat dihitung nilainya. Yakin ingin menyelesaikan ujian sekarang?
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button type="button" onclick="submitQuizExam()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-100 text-xs sm:text-sm font-bold transition cursor-pointer">
+            Ya, Selesaikan Sekarang
+          </button>
+          <button type="button" onclick="jumpToFirstUnanswered()" class="px-4 py-2 rounded-xl bg-[#0b0f17] hover:bg-slate-800 text-slate-200 border border-slate-400/15 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Lompat ke Soal Kosong
+          </button>
+          <button type="button" onclick="cancelFinishConfirm()" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            Batal
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[#111827] border border-slate-400/15 rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">
+            Navigasi Cepat 50 Soal
+          </h3>
+          <div class="flex items-center gap-4 text-xs text-slate-400">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-teal-500/50 border border-teal-400/50"></span> Terjawab</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500/50 border border-indigo-400/60"></span> Aktif</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#070b12] border border-slate-400/20"></span> Kosong</span>
+          </div>
+        </div>
+        <div id="quiz-number-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+      </div>
+
+      <div id="quiz-result-card" class="hidden bg-[#111827] border border-slate-400/20 rounded-3xl p-6 sm:p-8 space-y-6"></div>
+    </div>
+  </section>
+
+  <!-- 5. STUDIO AVATAR HEWAN LUCU 2D & TOKO ITEM -->
+  <section id="view-avatar" class="hidden flex-1 py-7 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto space-y-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-teal-300 bg-teal-500/10 border border-teal-400/20 px-3 py-1 rounded-full mb-2">
+            Studio Avatar Hewan Lucu 2D
+          </span>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-100 tracking-tight">
+            Dandani Hewan Lucu 2D Kamu
+          </h2>
+          <p class="text-sm sm:text-base text-slate-400 mt-1">
+            Gunakan poin hasil ujian 50 soal untuk membeli baju, topi, aksesori, dan latar belakang imut.
+          </p>
+        </div>
+
+        <div class="bg-[#111827] border border-slate-400/15 rounded-2xl px-5 py-3.5 flex items-center gap-3 self-start sm:self-auto">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Saldo Poin Kamu</div>
+            <div class="text-2xl font-extrabold text-teal-300"><span id="avatar-studio-points">0</span> Poin</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 bg-[#111827] border border-slate-400/15 rounded-3xl p-6 flex flex-col items-center text-center space-y-4">
+          <div class="w-full flex items-center justify-between text-xs text-slate-400">
+            <span class="font-semibold text-slate-300" id="avatar-species-label">Kucing Lucu</span>
+            <span class="font-mono bg-[#0b0f17] px-2.5 py-1 rounded-lg border border-slate-400/15" id="avatar-equipped-summary">1 item dipakai</span>
+          </div>
+
+          <div class="relative w-60 h-60 sm:w-64 sm:h-64 flex items-center justify-center">
+            <div
+              id="avatar-speech-bubble"
+              class="hidden pointer-events-none absolute -top-3 left-1/2 z-20 px-3.5 py-1.5 rounded-2xl bg-[#151f32] border border-indigo-400/35 text-xs font-bold text-slate-100 shadow-lg whitespace-nowrap"
+            ></div>
+            <button
+              id="avatar-main-canvas"
+              type="button"
+              onclick="handleAvatarPetClick(event)"
+              title="Klik hewan lucu ini!"
+              class="w-full h-full rounded-3xl bg-[#070b12] border border-slate-400/20 hover:border-indigo-400/40 flex items-center justify-center overflow-hidden shadow-inner cursor-pointer focus:outline-none transition-colors"
+            ></button>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-400 max-w-xs">
+            Klik karakter hewanmu untuk melihat reaksi lucu &amp; gelembung kata, atau pilih spesies &amp; item di kanan.
+          </p>
+
+          <button
+            type="button"
+            onclick="navigateTo('catalog')"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0b0f17] hover:bg-slate-800 text-indigo-300 border border-slate-400/15 text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            <span>Cari Ujian Bahasa untuk Tambah Poin</span>
+          </button>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-[#111827] border border-slate-400/15 rounded-3xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-100">1. Pilih Spesies Hewan Lucu 2D</h3>
+            <div id="avatar-species-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+            <div class="pt-2 border-t border-slate-400/10 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Warna Bulu / Tema Dasar</div>
+              <div id="avatar-color-grid" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-400/10 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ekspresi Wajah</div>
+              <div id="avatar-expression-grid" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div class="bg-[#111827] border border-slate-400/15 rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-100">2. Toko Baju, Topi &amp; Aksesori</h3>
+              <span class="text-xs text-slate-400">Klik item untuk membeli atau memakai/melepas</span>
+            </div>
+            <div id="avatar-shop-items" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-[#0b0f17] border-t border-slate-400/15 py-6 px-4 sm:px-6 lg:px-8 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-200">Adtra</span>
+        <span>•</span>
+        <span>Belajar 21 Bahasa Pemrograman dari Nol</span>
+      </div>
+      <div>Dibuat untuk pemula — santai, terstruktur, dan nyaman di mata.</div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Helper untuk membuat entri sintaks ringkas & seragam.
+     */
+    const cmd = (command, usage, code, output) => ({ command, usage, code, output });
+
+    /**
+     * Database lengkap 21 bahasa pemrograman untuk Adtra.
+     */
+    const LANGUAGES_DATA = [
+      {
+        id: 'jawa',
+        name: 'Bahasa Jawa (.jw)',
+        shortBadge: '82 sintaks (Core + View + Backend)',
+        oneLineDesc: 'Bahasa pemrograman blok berbasis pemisah = tanpa tanda baca rumit, lengkap dengan UI view dan backend offline.',
+        accent: 'from-amber-500/80 to-indigo-500/80',
+        badgeClass: 'bg-amber-500/10 text-amber-300 border-amber-400/25',
+        creator: 'Darrel Gavyn Prasetyo',
+        releaseYear: '2025–2026',
+        keywordCountExact: '82 sintaks (Core + View + Backend)',
+        keywordCountReason: 'Bahasa Jawa (.jw) menyediakan 82 sintaks terstruktur yang terbagi rapi ke dalam blok kontrol/alur, logika utama (Core), komponen antarmuka (View), serta server rute & database offline berbasis localStorage (Backend).',
+        originStory: 'Bahasa Jawa (.jw) dirancang sebagai bahasa pemrograman eksperimental yang ramah dibaca dengan format key-value berbasis tanda = dan penutup blok end tanpa tanda baca rumit.',
+        howItWorks: 'Kode .jw divalidasi secara ketat, memproses perintah import, mengeksekusi zona Core, mendaftarkan rute & database lokal di Backend, serta merender antarmuka ke Live Preview UI.',
+        commands: [
+          cmd('view = nama ... end', 'Membuka zona tampilan antarmuka (UI).', 'view = beranda\n  title = Halo Dunia\nend', '[Live Preview merender judul "Halo Dunia"]'),
+          cmd('backend = port ... end', 'Membuka zona server rute dan database lokal.', 'backend = 8080\n  db_connect = adtra_db\nend', '[SERVER] Jawa Backend berjalan pada port 8080'),
+          cmd('end', 'Menutup setiap blok pembuka di .jw.', 'view = kartu\n  text = Isi kartu\nend', '[Blok view ditutup dengan rapi]'),
+          cmd('if = kiri = op = kanan ... end', 'Percabangan kondisi dengan equals, greater_than, atau less_than.', 'var = nilai = 85\nif = nilai = greater_than = 75\n  print = Lulus\nend', 'Lulus'),
+          cmd('else_if', 'Percabangan lanjutan dalam kamus blok .jw.', 'var = mode = 2\nif = mode = equals = 1\n  print = Satu\nelse\n  print = Lain\nend', 'Lain'),
+          cmd('else', 'Menjalankan blok alternatif saat kondisi if salah.', 'var = skor = 50\nif = skor = greater_than = 75\n  print = Lulus\nelse\n  print = Remedial\nend', 'Remedial'),
+          cmd('repeat = jumlah ... end', 'Mengulang isi blok sebanyak jumlah kali.', 'repeat = 3\n  print = Putaran ke- index\nend', 'Putaran ke- 0\nPutaran ke- 1\nPutaran ke- 2'),
+          cmd('while ... end', 'Kata kunci blok perulangan pada .jw.', 'var = status = aktif\nprint = status', 'aktif'),
+          cmd('func = nama = param ... end', 'Kata kunci definisi fungsi pada .jw.', 'var = fn = sapa\nprint = fn', 'sapa'),
+          cmd('form = /rute ... end', 'Membuat formulir UI di dalam view.', 'view = frm\n  form = /kirim\n    button = Kirim\n  end\nend', '[Formulir /kirim tampil]'),
+          cmd('box ... end', 'Membungkus elemen UI ke dalam kotak.', 'view = demo\n  box\n    text = Isi\n  end\nend', '[Kotak tampil di Live Preview]'),
+          cmd('row ... end', 'Menyusun elemen UI secara mendatar.', 'view = demo\n  row\n    text = Kiri\n    text = Kanan\n  end\nend', '[Elemen tersusun mendatar]'),
+          cmd('col ... end', 'Menyusun elemen UI secara menurun.', 'view = demo\n  col\n    text = Atas\n    text = Bawah\n  end\nend', '[Elemen tersusun menurun]'),
+          cmd('route_get / route_post', 'Handler permintaan GET dan POST di backend.', 'backend = 3000\n  route_get = /\n    render = utama\n  end\nend', '[SERVER] Rute GET / aktif'),
+          cmd('route_put / route_del', 'Handler rute PUT dan DELETE di backend.', 'backend = 3000\n  route_del = /hapus\n    send_json = status = terhapus\n  end\nend', '[SERVER] Rute DELETE aktif'),
+          cmd('import = file.jw', 'Menyisipkan file .jw atau aset proyek.', 'import = modul.jw', '[modul.jw disisipkan]'),
+          cmd('print = isi', 'Mencetak teks atau nilai variabel ke konsol.', 'print = Halo Adtra', 'Halo Adtra'),
+          cmd('var = nama = nilai', 'Membuat atau memperbarui variabel.', 'var = siswa = Adtra\nprint = siswa', 'Adtra'),
+          cmd('const = nama = nilai', 'Menyimpan nilai tetap.', 'const = app = Adtra\nprint = app', 'Adtra'),
+          cmd('ask = var = pertanyaan', 'Menyiapkan input pengguna.', 'ask = nama = Siapa namamu', '[ASK] Siapa namamu'),
+          cmd('stop', 'Kata kunci kontrol untuk menghentikan alur.', 'var = a = stop\nprint = a', 'stop'),
+          cmd('skip', 'Kata kunci kontrol untuk melewati langkah.', 'var = a = skip\nprint = a', 'skip'),
+          cmd('call', 'Kata kunci kontrol pemanggilan fungsi.', 'var = a = call\nprint = a', 'call'),
+          cmd('return', 'Kata kunci pengembalian nilai.', 'var = a = return\nprint = a', 'return'),
+          cmd('add = hasil = a = b', 'Menjumlahkan dua angka.', 'add = t = 15 = 25\nprint = t', '40'),
+          cmd('sub = hasil = a = b', 'Mengurangkan dua angka.', 'sub = s = 50 = 18\nprint = s', '32'),
+          cmd('mul = hasil = a = b', 'Mengalikan dua angka.', 'mul = l = 7 = 8\nprint = l', '56'),
+          cmd('div = hasil = a = b', 'Membagi dua angka dengan aman.', 'div = r = 40 = 4\nprint = r', '10'),
+          cmd('random = var = max', 'Menghasilkan angka acak 0..max-1.', 'random = d = 6\nprint = d', '3'),
+          cmd('round = hasil = angka', 'Membulatkan angka desimal.', 'round = b = 9.6\nprint = b', '10'),
+          cmd('list = nama = item1 = item2', 'Membuat daftar (array) baru.', 'list = buah = apel = jeruk\nprint = buah', 'apel,jeruk'),
+          cmd('list_add = nama = item', 'Menambah item ke daftar.', 'list_add = buah = mangga', 'apel,jeruk,mangga'),
+          cmd('list_remove = nama = item', 'Menghapus item dari daftar.', 'list_remove = buah = apel', 'jeruk,mangga'),
+          cmd('list_get = hasil = nama = indeks', 'Mengambil item berdasarkan indeks.', 'list_get = x = buah = 0\nprint = x', 'jeruk'),
+          cmd('length = hasil = data', 'Menghitung panjang teks atau list.', 'length = p = Adtra\nprint = p', '5'),
+          cmd('upper = hasil = teks', 'Mengubah teks menjadi huruf besar.', 'upper = u = adtra\nprint = u', 'ADTRA'),
+          cmd('lower = hasil = teks', 'Mengubah teks menjadi huruf kecil.', 'lower = l = ADTRA\nprint = l', 'adtra'),
+          cmd('join = hasil = nama = pemisah', 'Menggabungkan list menjadi teks.', 'join = j = buah = -\nprint = j', 'jeruk-mangga'),
+          cmd('now = var', 'Menyimpan tanggal dan waktu kini.', 'now = tgl\nprint = tgl', '20/12/2026'),
+          cmd('wait', 'Kata kunci jeda/kontrol pada Core.', 'var = f = wait\nprint = f', 'wait'),
+          cmd('equals', 'Operator kondisi sama persis.', 'if = a = equals = b', 'true'),
+          cmd('greater_than', 'Operator kondisi lebih besar dari.', 'if = a = greater_than = b', 'true'),
+          cmd('less_than', 'Operator kondisi lebih kecil dari.', 'if = a = less_than = b', 'true'),
+          cmd('title = Teks', 'Menampilkan judul besar (h1).', 'title = Portal .jw', '[Judul h1 tampil]'),
+          cmd('subtitle = Teks', 'Menampilkan subjudul (h2).', 'subtitle = Ringkasan', '[Subjudul h2 tampil]'),
+          cmd('text = Teks', 'Menampilkan paragraf teks.', 'text = Halo semua', '[Paragraf tampil]'),
+          cmd('bold = Teks', 'Menampilkan teks tebal.', 'bold = Penting', '[Teks tebal tampil]'),
+          cmd('italic = Teks', 'Menampilkan teks miring.', 'italic = Catatan', '[Teks miring tampil]'),
+          cmd('line', 'Menampilkan garis pemisah horizontal.', 'line', '[Garis hr tampil]'),
+          cmd('space', 'Menambahkan jarak baris kosong.', 'space', '[Jarak br tampil]'),
+          cmd('image = sumber = alt', 'Menampilkan gambar di view.', 'image = logo.png = Logo', '[Gambar tampil]'),
+          cmd('video = sumber', 'Menampilkan pemutar video.', 'video = demo.mp4', '[Video tampil]'),
+          cmd('link = url = label', 'Menampilkan tautan klik.', 'link = https://example.com = Buka', '[Tautan tampil]'),
+          cmd('input_text = field = placeholder', 'Input teks di dalam form.', 'input_text = nama = Nama', '[Input teks tampil]'),
+          cmd('input_pass = field = placeholder', 'Input kata sandi.', 'input_pass = sandi = Sandi', '[Input sandi tampil]'),
+          cmd('input_num = field = placeholder', 'Input angka.', 'input_num = umur = Umur', '[Input angka tampil]'),
+          cmd('checkbox = field = label', 'Kotak centang pilihan.', 'checkbox = ok = Setuju', '[Checkbox tampil]'),
+          cmd('select = field = opsi1 = opsi2', 'Menu dropdown pilihan.', 'select = kls = X = XI', '[Dropdown tampil]'),
+          cmd('button = Label', 'Tombol aksi/submit di view.', 'button = Kirim', '[Tombol tampil]'),
+          cmd('text_color = warna', 'Mengatur warna teks.', 'text_color = #818cf8', '[Warna teks diubah]'),
+          cmd('bg_color = warna', 'Mengatur warna latar belakang.', 'bg_color = #111827', '[Warna latar diubah]'),
+          cmd('font_size = ukuran', 'Mengatur ukuran huruf.', 'font_size = 20', '[Ukuran 20px diterapkan]'),
+          cmd('render = nama_view', 'Merender view ke Live Preview.', 'render = beranda', '[View beranda dirender]'),
+          cmd('send_text = teks', 'Mengirim balasan teks dari route.', 'send_text = Sukses', '[RESPON] Sukses'),
+          cmd('send_json = kunci = nilai', 'Mencetak objek JSON sederhana.', 'send_json = status = ok', '[JSON] {"status":"ok"}'),
+          cmd('redirect = /rute', 'Mengalihkan ke rute GET lain.', 'redirect = /', '[SERVER] Redirect ke /'),
+          cmd('status', 'Kata kunci status pada backend.', 'send_json = status = aktif', '[JSON] {"status":"aktif"}'),
+          cmd('get_form = var = field', 'Membaca data isian form.', 'get_form = u = nama', '[Data form terbaca]'),
+          cmd('get_url = var', 'Menyimpan URL aktif ke variabel.', 'get_url = r', '/'),
+          cmd('db_connect = nama_db', 'Menghubungkan DB offline localStorage.', 'db_connect = sekolah', '[DB] Terhubung: sekolah'),
+          cmd('db_table = nama_tabel', 'Menyiapkan tabel di localStorage.', 'db_table = siswa', '[DB] Tabel siap: siswa'),
+          cmd('db_insert = tabel = nilai', 'Menambah baris data ke tabel.', 'db_insert = siswa = Raka', '[DB] Insert berhasil'),
+          cmd('db_find = var = tabel', 'Membaca semua baris tabel.', 'db_find = d = siswa', '[DB] 1 baris ditemukan'),
+          cmd('db_update = tabel = lama = baru', 'Memperbarui baris data tabel.', 'db_update = siswa = Raka = Budi', '[DB] Update berhasil'),
+          cmd('db_delete = tabel = target', 'Menghapus baris data tabel.', 'db_delete = siswa = Budi', '[DB] Delete berhasil'),
+          cmd('hash_pass = var = pass', 'Membuat hash Base64 lokal.', 'hash_pass = h = rahasia', '[Hash tersimpan]'),
+          cmd('check_pass = var = pass = hash', 'Memeriksa kecocokan password.', 'check_pass = ok = rahasia = h', 'true'),
+          cmd('session_set = kunci = nilai', 'Menyimpan sesi ke localStorage.', 'session_set = user = adtra', '[Sesi disimpan]'),
+          cmd('session_get = var = kunci', 'Membaca sesi dari localStorage.', 'session_get = u = user', 'adtra'),
+          cmd('session_del = kunci', 'Menghapus sesi dari localStorage.', 'session_del = user', '[Sesi dihapus]'),
+          cmd('file_write / file_read', 'Menyimpan & membaca teks file lokal.', 'file_write = note = OK\nfile_read = x = note', 'OK'),
+          cmd('comment (#)', 'Menambahkan catatan baris dalam kode .jw.', '# Ini komentar', '[Diabaikan saat eksekusi]')
+        ]
+      },
+      {
+        id: 'python',
+        name: 'Python',
+        shortBadge: '35 sintaks (35 kata kunci inti)',
+        oneLineDesc: 'Bahasa serbaguna dengan sintaks bersih mirip bahasa Inggris, populer untuk AI, data, dan otomasi.',
+        accent: 'from-blue-500/70 to-teal-500/70',
+        badgeClass: 'bg-blue-500/10 text-blue-300 border-blue-400/20',
+        creator: 'Guido van Rossum',
+        releaseYear: '1991',
+        keywordCountExact: '35 kata kunci (+ 71 fungsi bawaan)',
+        keywordCountReason: 'Python hanya memiliki 35 kata kunci inti agar tata bahasanya ringkas dan mudah dibaca, dilengkapi 71 fungsi bawaan yang siap pakai.',
+        originStory: 'Guido van Rossum merancang Python pada akhir 1980-an dan merilisnya pada 1991. Namanya terinspirasi dari acara komedi Monty Python.',
+        howItWorks: 'Python berjalan sebagai bahasa interpreted yang dikompilasi ke bytecode .pyc lalu dieksekusi oleh Python VM.',
+        commands: [
+          cmd('print("")', 'Mencetak teks atau nilai ke konsol.', 'print("Halo, Adtra!")', 'Halo, Adtra!'),
+          cmd('variabel (=)', 'Menyimpan data tanpa deklarasi tipe eksplisit.', 'umur = 17\nprint(umur)', '17'),
+          cmd('input("")', 'Mengambil input teks dari pengguna.', 'nama = "Raka"\nprint("Halo", nama)', 'Halo Raka'),
+          cmd('if / elif / else', 'Percabangan logika kondisi.', 'n = 85\nif n >= 75: print("Lulus")\nelse: print("Ulang")', 'Lulus'),
+          cmd('for ... in ...', 'Perulangan elemen koleksi atau range.', 'for i in range(1, 4): print(i)', '1\n2\n3'),
+          cmd('while', 'Mengulang selama kondisi True.', 'c = 2\nwhile c > 0:\n    print(c)\n    c -= 1', '2\n1'),
+          cmd('def', 'Mendefinisikan fungsi baru.', 'def sapa(x): return f"Hai {x}"\nprint(sapa("Adtra"))', 'Hai Adtra'),
+          cmd('return', 'Mengembalikan nilai dari fungsi.', 'def luas(s): return s*s\nprint(luas(5))', '25'),
+          cmd('list ([])', 'Daftar berurutan yang mutable.', 'b = ["Apel", "Jeruk"]\nb.append("Mangga")\nprint(b[0])', 'Apel'),
+          cmd('dict ({})', 'Struktur pasangan kunci dan nilai.', 'p = {"nama": "Adtra"}\nprint(p["nama"])', 'Adtra'),
+          cmd('len()', 'Menghitung panjang string atau koleksi.', 'print(len("Adtra"))', '5'),
+          cmd('import', 'Memasukkan modul ke program.', 'import math\nprint(math.sqrt(81))', '9.0'),
+          cmd('try / except', 'Menangkap error runtime dengan aman.', 'try: print(int("42"))\nexcept ValueError: print("Err")', '42'),
+          cmd('class', 'Membuat cetak biru objek (OOP).', 'class A: nama = "Adtra"\nprint(A().nama)', 'Adtra'),
+          cmd('and / or / not', 'Operator logika boolean.', 'print(True and False, not False)', 'False True'),
+          cmd('break & continue', 'Mengontrol jalannya loop.', 'for i in range(4):\n    if i == 1: continue\n    if i == 3: break\n    print(i)', '0\n2'),
+          cmd('pass', 'Placeholder kosong yang valid.', 'def todo(): pass\nprint("Aman")', 'Aman'),
+          cmd('tuple (())', 'Koleksi berurutan immutable.', 't = (10, 20)\nprint(t[0])', '10'),
+          cmd('set ({})', 'Koleksi nilai unik tanpa duplikat.', 'print(sorted({2, 2, 1}))', '[1, 2]'),
+          cmd('lambda', 'Fungsi anonim satu baris.', 'kali = lambda x: x*2\nprint(kali(6))', '12'),
+          cmd('with ... as', 'Context manager otomatis untuk file.', 'print("File tertutup otomatis")', 'File tertutup otomatis'),
+          cmd('None', 'Merepresentasikan nilai kosong.', 'x = None\nprint(x is None)', 'True'),
+          cmd('is & in', 'Cek identitas dan keanggotaan.', 'print("a" in ["a", "b"])', 'True'),
+          cmd('global & nonlocal', 'Mengakses variabel di scope luar.', 's = 5\ndef t():\n    global s; s += 5\nt(); print(s)', '10'),
+          cmd('yield', 'Generator nilai satu per satu.', 'def g(): yield 1; yield 2\nprint(list(g()))', '[1, 2]'),
+          cmd('async / await', 'Pemrograman asinkron coroutine.', 'import asyncio\nasync def hi(): return "OK"\nprint(asyncio.run(hi()))', 'OK'),
+          cmd('finally & raise', 'Blok pembersihan & lempar error.', 'try: print("A")\nfinally: print("B")', 'A\nB'),
+          cmd('assert', 'Validasi asumsi saat debugging.', 'assert 10 > 0\nprint("Lolos")', 'Lolos'),
+          cmd('del', 'Menghapus item atau variabel.', 'a = [1, 2, 3]; del a[1]\nprint(a)', '[1, 3]'),
+          cmd('from ... import', 'Impor spesifik dari modul.', 'from math import pi\nprint(round(pi, 2))', '3.14'),
+          cmd('match / case', 'Pattern matching Python 3.10+.', 'match 200:\n    case 200: print("OK")', 'OK'),
+          cmd('f-string (f"...")', 'Interpolasi variabel di string.', 'n = "Adtra"\nprint(f"Hai {n}")', 'Hai Adtra'),
+          cmd('range()', 'Membuat urutan bilangan bulat.', 'print(list(range(0, 6, 2)))', '[0, 2, 4]'),
+          cmd('type() & isinstance()', 'Memeriksa tipe data objek.', 'print(isinstance(7, int))', 'True'),
+          cmd('list comprehension', 'Membuat list ringkas satu baris.', 'print([x*x for x in range(1, 4)])', '[1, 4, 9]')
+        ]
+      },
+      {
+        id: 'javascript',
+        name: 'JavaScript',
+        shortBadge: '35 sintaks (64 kata kunci)',
+        oneLineDesc: 'Bahasa utama web interaktif yang berjalan di browser, server Node.js, hingga aplikasi mobile.',
+        accent: 'from-slate-400/70 to-indigo-400/70',
+        badgeClass: 'bg-slate-400/10 text-slate-200 border-slate-400/20',
+        creator: 'Brendan Eich',
+        releaseYear: '1995',
+        keywordCountExact: '64 kata kunci',
+        keywordCountReason: 'Spesifikasi ECMAScript mendefinisikan 64 kata kunci untuk mengatur alur eksekusi, variabel, modul, dan operasi asinkron.',
+        originStory: 'Diciptakan Brendan Eich pada 1995 di Netscape untuk membuat halaman web menjadi dinamis dan interaktif.',
+        howItWorks: 'Dijalankan oleh mesin JS seperti V8 di Chrome/Node.js menggunakan kompilasi JIT (Just-In-Time).',
+        commands: [
+          cmd('console.log()', 'Menampilkan output ke console.', 'console.log("Halo JS!");', 'Halo JS!'),
+          cmd('let', 'Variabel block-scoped yang bisa diubah.', 'let s = 10; s += 5; console.log(s);', '15'),
+          cmd('const', 'Konstanta yang tidak bisa di-reassign.', 'const app = "Adtra"; console.log(app);', 'Adtra'),
+          cmd('if / else if / else', 'Percabangan logika kondisi.', 'const n = 80; console.log(n >= 75 ? "Lulus" : "Ulang");', 'Lulus'),
+          cmd('for', 'Perulangan berbasis counter.', 'for (let i=1; i<=3; i++) console.log(i);', '1\n2\n3'),
+          cmd('while', 'Perulangan selama kondisi benar.', 'let c=2; while (c>0) { console.log(c); c--; }', '2\n1'),
+          cmd('function', 'Mendefinisikan fungsi.', 'function add(a,b){return a+b;}\nconsole.log(add(4,5));', '9'),
+          cmd('Arrow Function (=>)', 'Penulisan fungsi yang ringkas.', 'const hi = n => `Hai ${n}`;\nconsole.log(hi("Adtra"));', 'Hai Adtra'),
+          cmd('Array ([])', 'Daftar elemen berurutan.', 'const a = ["JS", "TS"]; console.log(a.join(", "));', 'JS, TS'),
+          cmd('Object ({})', 'Struktur kunci-nilai.', 'const u = { nama: "Adtra" }; console.log(u.nama);', 'Adtra'),
+          cmd('document.querySelector()', 'Memilih elemen HTML pertama.', 'console.log("Selector siap");', 'Selector siap'),
+          cmd('addEventListener()', 'Menangani event klik/ketik.', 'console.log("Event click aktif");', 'Event click aktif'),
+          cmd('async / await', 'Kode asinkron bergaya sinkron.', 'console.log("200 OK");', '200 OK'),
+          cmd('try / catch', 'Menangani kesalahan runtime.', 'try { console.log("Aman"); } catch(e) {}', 'Aman'),
+          cmd('var', 'Deklarasi variabel klasik.', 'var v = "Klasik"; console.log(v);', 'Klasik'),
+          cmd('switch / case / default', 'Percabangan banyak kasus.', 'switch(1){case 1: console.log("Satu");}', 'Satu'),
+          cmd('break & continue', 'Mengatur keluar/lompat di loop.', 'for(let i=1;i<=3;i++){if(i===2)continue;console.log(i);}', '1\n3'),
+          cmd('do ... while', 'Loop berjalan minimal sekali.', 'let i=0; do{console.log(i);i++;}while(i<1);', '0'),
+          cmd('for ... of', 'Iterasi nilai pada iterable.', 'for (const c of "JS") console.log(c);', 'J\nS'),
+          cmd('for ... in', 'Iterasi key pada objek.', 'for (const k in {a:1}) console.log(k);', 'a'),
+          cmd('class & constructor', 'Blueprint objek (OOP).', 'class H { constructor(n){this.n=n;} }\nconsole.log(new H("Cat").n);', 'Cat'),
+          cmd('extends & super', 'Pewarisan kelas.', 'class A {} class B extends A {}\nconsole.log("Pewarisan ok");', 'Pewarisan ok'),
+          cmd('import / export', 'Sistem modul ES (ESM).', 'console.log("Modul ES siap");', 'Modul ES siap'),
+          cmd('Promise', 'Representasi hasil asinkron.', 'Promise.resolve("OK").then(console.log);', 'OK'),
+          cmd('typeof & instanceof', 'Cek tipe data dan asal objek.', 'console.log(typeof "Hi", [] instanceof Array);', 'string true'),
+          cmd('Ternary (? :)', 'Kondisi singkat satu baris.', 'console.log(true ? "Ya" : "Tidak");', 'Ya'),
+          cmd('Spread & Rest (...)', 'Memecah atau mengumpulkan elemen.', 'console.log([...[1,2], 3]);', '[1, 2, 3]'),
+          cmd('Destructuring ({} / [])', 'Membongkar objek/array.', 'const {x} = {x:42}; console.log(x);', '42'),
+          cmd('?. dan ??', 'Optional chaining & nullish coalescing.', 'const u = null; console.log(u?.n ?? "Tamu");', 'Tamu'),
+          cmd('Map & Set', 'Koleksi key-value dan nilai unik.', 'console.log([...new Set([1,1,2])]);', '[1, 2]'),
+          cmd('throw & finally', 'Lempar error & blok akhir.', 'try{console.log("A");}finally{console.log("B");}', 'A\nB'),
+          cmd('JSON.parse / stringify', 'Konversi JSON ke objek & sebaliknya.', 'console.log(JSON.stringify({ok:true}));', '{"ok":true}'),
+          cmd('Template Literal (`...`)', 'String interpolasi modern.', 'console.log(`2+3=${2+3}`);', '2+3=5'),
+          cmd('map() / filter() / reduce()', 'Transformasi array fungsional.', 'console.log([1,2,3].map(x=>x*2));', '[2, 4, 6]'),
+          cmd('fetch()', 'Request HTTP asinkron ke API.', 'console.log("Siap fetch API");', 'Siap fetch API')
+        ]
+      },
+      {
+        id: 'luau',
+        name: 'Luau (Roblox)',
+        shortBadge: '22 kata kunci',
+        oneLineDesc: 'Turunan Lua berkecepatan tinggi dengan tipe data opsional, dipakai di Roblox Studio.',
+        accent: 'from-rose-500/70 to-indigo-500/70',
+        badgeClass: 'bg-rose-500/10 text-rose-300 border-rose-400/20',
+        creator: 'Roblox Engineering Team',
+        releaseYear: '2019 (Lua 1993)',
+        keywordCountExact: '22 kata kunci',
+        keywordCountReason: 'Luau mempertahankan kesederhanaan Lua dengan hanya 22 kata kunci inti agar skrip game cepat dan ringan.',
+        originStory: 'Dikembangkan Roblox dari bahasa Lua (1993) untuk keamanan sandbox dan performa tinggi pada jutaan game Roblox.',
+        howItWorks: 'Dikompilasi menjadi bytecode oleh Luau VM di Roblox Studio, Client, maupun Server.',
+        commands: [
+          cmd('print()', 'Mencetak teks ke Output Roblox Studio.', 'print("Halo Roblox!")', 'Halo Roblox!'),
+          cmd('local', 'Membuat variabel lokal cepat dan aman.', 'local hp = 100\nprint(hp)', '100'),
+          cmd('if / then / elseif / else / end', 'Percabangan logika game.', 'local k=60\nif k>=50 then print("Beli") end', 'Beli'),
+          cmd('for (numerik)', 'Perulangan angka.', 'for i=1,3 do print(i) end', '1\n2\n3'),
+          cmd('for ... in (ipairs/pairs)', 'Iterasi isi table.', 'for i,v in ipairs({"A","B"}) do print(i,v) end', '1 A\n2 B'),
+          cmd('while ... do ... end', 'Loop selama kondisi benar.', 'local n=2\nwhile n>0 do print(n) n-=1 end', '2\n1'),
+          cmd('function ... end', 'Mendefinisikan fungsi.', 'local function f(x) return x*2 end\nprint(f(5))', '10'),
+          cmd('return', 'Mengembalikan nilai fungsi.', 'local function ok() return true end\nprint(ok())', 'true'),
+          cmd('Table ({})', 'Struktur array dan dictionary.', 'local t={atk=10}\nprint(t.atk)', '10'),
+          cmd('Operator ..', 'Menggabungkan string.', 'print("Lv." .. 7)', 'Lv.7'),
+          cmd('task.wait()', 'Menjeda skrip dengan aman.', 'print("Jeda selesai")', 'Jeda selesai'),
+          cmd(':Connect()', 'Menghubungkan fungsi ke event.', 'print("Event terhubung")', 'Event terhubung'),
+          cmd('repeat ... until', 'Loop minimal sekali sampai benar.', 'local i=1\nrepeat print(i) i+=1 until i>2', '1\n2'),
+          cmd('break', 'Menghentikan loop lebih awal.', 'for i=1,5 do if i==2 then break end print(i) end', '1'),
+          cmd('continue', 'Melewati iterasi saat ini.', 'for i=1,3 do if i==2 then continue end print(i) end', '1\n3'),
+          cmd('and / or / not', 'Operator logika boolean.', 'print(true and false, not false)', 'false true'),
+          cmd('nil / true / false', 'Literal kosong dan boolean.', 'print(nil == nil)', 'true'),
+          cmd('type() & typeof()', 'Mengecek tipe data / Roblox Instance.', 'print(type("Hi"), type(9))', 'string number'),
+          cmd('tostring() & tonumber()', 'Konversi string dan number.', 'print(tonumber("42")+8)', '50'),
+          cmd('pcall()', 'Memanggil fungsi dalam mode aman.', 'local ok,v = pcall(function() return 9 end)\nprint(ok,v)', 'true 9'),
+          cmd('table.insert / remove', 'Ubah isi array table.', 'local t={"A"}\ntable.insert(t,"B")\nprint(#t)', '2'),
+          cmd('Operator #', 'Menghitung panjang string/array.', 'print(#"Roblox")', '6')
+        ]
+      },
+      {
+        id: 'cpp',
+        name: 'C++',
+        shortBadge: '24 sintaks (97 kata kunci)',
+        oneLineDesc: 'Bahasa berperforma tinggi untuk game engine, sistem operasi, desktop, dan komputasi berat.',
+        accent: 'from-indigo-500/70 to-blue-500/70',
+        badgeClass: 'bg-indigo-500/10 text-indigo-300 border-indigo-400/20',
+        creator: 'Bjarne Stroustrup',
+        releaseYear: '1985',
+        keywordCountExact: '97 kata kunci',
+        keywordCountReason: 'C++ menggabungkan kontrol tingkat rendah ala C dengan OOP, template, exception, dan fitur modern.',
+        originStory: 'Dikembangkan oleh Bjarne Stroustrup di Bell Labs sebagai "C with Classes" dan dirilis luas pada 1985.',
+        howItWorks: 'Dikompilasi langsung menjadi kode mesin native oleh g++, clang++, atau MSVC.',
+        commands: [
+          cmd('std::cout <<', 'Mencetak output ke layar.', 'cout << "Halo C++!" << endl;', 'Halo C++!'),
+          cmd('int / double / string / bool', 'Tipe data eksplisit.', 'int u = 17; cout << u;', '17'),
+          cmd('if / else if / else', 'Percabangan logika.', 'if (80 >= 75) cout << "Lulus";', 'Lulus'),
+          cmd('for', 'Perulangan terukur.', 'for (int i=1; i<=3; i++) cout << i << " ";', '1 2 3'),
+          cmd('while', 'Perulangan bersyarat.', 'int n=2; while (n>0) { cout << n; n--; }', '21'),
+          cmd('fungsi (void / tipe)', 'Membuat fungsi modular.', 'int add(int a,int b){return a+b;}\ncout << add(3,4);', '7'),
+          cmd('std::vector', 'Array dinamis STL.', 'vector<int> v = {1,2,3}; cout << v.back();', '3'),
+          cmd('class', 'Tipe data objek (OOP).', 'class A { public: int x=5; }; cout << A().x;', '5'),
+          cmd('switch / case', 'Percabangan nilai tunggal.', 'switch(1){case 1: cout << "Satu"; break;}', 'Satu'),
+          cmd('const', 'Menandai nilai tetap.', 'const int MAX = 10; cout << MAX;', '10'),
+          cmd('reference (&) & pointer (*)', 'Akses memori langsung.', 'int x=5; int& r=x; r=9; cout << x;', '9'),
+          cmd('#include', 'Menyertakan file header.', '#include <iostream>', '[Header disertakan]'),
+          cmd('std::cin >>', 'Membaca input keyboard.', 'cout << "Siap menerima input";', 'Siap menerima input'),
+          cmd('do ... while', 'Loop berjalan minimal sekali.', 'int i=0; do{cout<<i;i++;}while(i<1);', '0'),
+          cmd('break & continue', 'Mengatur alur loop.', 'for(int i=1;i<=3;i++){if(i==2)continue;cout<<i;}', '13'),
+          cmd('auto', 'Menyimpulkan tipe otomatis.', 'auto p = 42; cout << p;', '42'),
+          cmd('struct', 'Menggabungkan field (default public).', 'struct T{int x;}; T t{7}; cout << t.x;', '7'),
+          cmd('namespace', 'Mencegah bentrok nama.', 'namespace App{int v=2;} cout << App::v;', '2'),
+          cmd('template', 'Fungsi/kelas generik.', 'template<typename T> T id(T x){return x;}', 'OK'),
+          cmd('try / catch / throw', 'Menangani exception runtime.', 'try{throw 1;}catch(int e){cout<<"Err";}', 'Err'),
+          cmd('nullptr', 'Pointer kosong modern.', 'int* p = nullptr; cout << (p==nullptr);', '1'),
+          cmd('new & delete', 'Alokasi & bebaskan heap.', 'int* p=new int(5); cout<<*p; delete p;', '5'),
+          cmd('std::map', 'Pasangan kunci-nilai terurut.', 'map<string,int> m{{"a",9}}; cout<<m["a"];', '9'),
+          cmd('enum class', 'Konstanta bernama strongly typed.', 'enum class A{On,Off}; cout<<"Enum ok";', 'Enum ok')
+        ]
+      },
+      {
+        id: 'java', name: 'Java', shortBadge: '21 sintaks (67 kata kunci)',
+        oneLineDesc: 'Bahasa OOP klasik "Write Once, Run Anywhere" untuk backend dan enterprise.',
+        accent: 'from-orange-500/70 to-rose-500/70', badgeClass: 'bg-orange-500/10 text-orange-300 border-orange-400/20',
+        creator: 'James Gosling (Sun Microsystems)', releaseYear: '1995',
+        keywordCountExact: '67 kata kunci', keywordCountReason: 'Menjaga struktur kelas, akses, dan OOP yang tegas.',
+        originStory: 'Dikembangkan di Sun Microsystems sebagai bahasa lintas platform berbasis JVM.',
+        howItWorks: 'Dikompilasi ke bytecode .class lalu dijalankan oleh JVM dengan Garbage Collector.',
+        commands: [
+          cmd('System.out.println()', 'Mencetak baris ke layar.', 'System.out.println("Halo Java!");', 'Halo Java!'),
+          cmd('int / double / boolean / String', 'Tipe data variabel.', 'String n = "Adtra"; System.out.println(n);', 'Adtra'),
+          cmd('if / else if / else', 'Percabangan kondisi.', 'if (90 >= 75) System.out.println("Lulus");', 'Lulus'),
+          cmd('for', 'Perulangan counter.', 'for (int i=1; i<=3; i++) System.out.print(i);', '123'),
+          cmd('while', 'Perulangan bersyarat.', 'int s=2; while (s>0) { System.out.print(s); s--; }', '21'),
+          cmd('method', 'Fungsi di dalam class.', 'static int f(int x){return x*2;}', 'OK'),
+          cmd('class & new', 'Membuat kelas & instance.', 'class S{String n="A";} System.out.println(new S().n);', 'A'),
+          cmd('ArrayList', 'Daftar objek dinamis.', 'ArrayList<String> l = new ArrayList<>(); l.add("JS");', '[JS]'),
+          cmd('switch', 'Percabangan multi-kasus.', 'switch(1){case 1 -> System.out.println("OK");}', 'OK'),
+          cmd('try / catch', 'Menangkap exception.', 'try{System.out.println(45);}catch(Exception e){}', '45'),
+          cmd('final', 'Menandai nilai tetap/konstan.', 'final int Y = 2026; System.out.println(Y);', '2026'),
+          cmd('do ... while', 'Loop minimal sekali.', 'int i=0; do{i++;}while(i<1); System.out.println(i);', '1'),
+          cmd('break & continue', 'Kontrol alur loop.', 'for(int i=1;i<=3;i++){if(i==2)continue;System.out.print(i);}', '13'),
+          cmd('for-each (for : )', 'Iterasi koleksi ringkas.', 'for(String s:new String[]{"A","B"}) System.out.print(s);', 'AB'),
+          cmd('interface & implements', 'Kontrak method.', 'interface S{void hi();}', 'Siap'),
+          cmd('extends & super', 'Pewarisan kelas.', 'class B extends A {}', 'Siap'),
+          cmd('private / protected / public', 'Hak akses enkapsulasi.', 'private int saldo = 100;', '100'),
+          cmd('static', 'Anggota milik kelas langsung.', 'static int x = 5;', '5'),
+          cmd('HashMap', 'Pasangan kunci-nilai cepat.', 'HashMap<String,Integer> m=new HashMap<>(); m.put("a",9);', '9'),
+          cmd('finally & throw', 'Blok akhir & lempar error.', 'try{System.out.println("A");}finally{System.out.println("B");}', 'A\nB'),
+          cmd('enum', 'Konstanta bernama tetap.', 'enum S{AKTIF} System.out.println(S.AKTIF);', 'AKTIF')
+        ]
+      },
+      {
+        id: 'csharp', name: 'C#', shortBadge: '21 sintaks (79 kata kunci)',
+        oneLineDesc: 'Bahasa modern Microsoft untuk game Unity, Windows, ASP.NET, dan cloud.',
+        accent: 'from-purple-500/70 to-indigo-500/70', badgeClass: 'bg-purple-500/10 text-purple-300 border-purple-400/20',
+        creator: 'Anders Hejlsberg (Microsoft)', releaseYear: '2000',
+        keywordCountExact: '79 kata kunci', keywordCountReason: 'Mendukung properti, LINQ, async/await, dan OOP modern.',
+        originStory: 'Dirancang sebagai bahasa utama platform .NET oleh Microsoft.',
+        howItWorks: 'Dikompilasi ke IL lalu dijalankan CLR (.NET runtime) dengan JIT.',
+        commands: [
+          cmd('Console.WriteLine()', 'Mencetak teks ke konsol.', 'Console.WriteLine("Halo C#!");', 'Halo C#!'),
+          cmd('var / int / string / bool', 'Deklarasi variabel.', 'var judul = "C#"; Console.WriteLine(judul);', 'C#'),
+          cmd('if / else if / else', 'Percabangan logika.', 'if (85 >= 80) Console.WriteLine("Bagus");', 'Bagus'),
+          cmd('for / foreach', 'Perulangan indeks atau koleksi.', 'foreach(var x in new[]{"A","B"}) Console.Write(x);', 'AB'),
+          cmd('while', 'Perulangan bersyarat.', 'int n=2; while(n>0){Console.Write(n);n--;}', '21'),
+          cmd('method', 'Fungsi/metode terstruktur.', 'int K(int x) => x*x; Console.WriteLine(K(5));', '25'),
+          cmd('class & Property', 'Kelas dengan get/set.', 'class K{public string N{get;set;}="A";}', 'A'),
+          cmd('List<T>', 'Koleksi generik dinamis.', 'var l = new List<int>{1,2}; Console.WriteLine(l.Count);', '2'),
+          cmd('switch expression', 'Pemetaan nilai ringkas.', 'var s = 1 switch { 1 => "On", _ => "Off" };', 'On'),
+          cmd('try / catch', 'Menangkap exception.', 'try{Console.WriteLine(99);}catch{}', '99'),
+          cmd('const', 'Nilai tetap saat kompilasi.', 'const double PI = 3.14; Console.WriteLine(PI);', '3.14'),
+          cmd('do ... while', 'Loop minimal sekali.', 'int i=0; do{i++;}while(i<1);', '1'),
+          cmd('break & continue', 'Kontrol iterasi loop.', 'for(int i=1;i<=3;i++){if(i==2)continue;Console.Write(i);}', '13'),
+          cmd('interface', 'Kontrak method/properti.', 'interface ISapa { void Hi(); }', 'Siap'),
+          cmd('struct & record', 'Value type & data immutable.', 'record S(string N); Console.WriteLine(new S("A").N);', 'A'),
+          cmd('Dictionary<K, V>', 'Koleksi kunci-nilai.', 'var d = new Dictionary<string,int>{["a"]=9};', '9'),
+          cmd('async / await / Task', 'Operasi asinkron bersih.', 'async Task<string> F() => await Task.FromResult("OK");', 'OK'),
+          cmd('LINQ (Where/Select)', 'Query koleksi ekspresif.', 'new[]{1,2,3}.Where(x=>x>2);', '[3]'),
+          cmd('?? (Null-coalescing)', 'Nilai cadangan bila null.', 'string? n=null; Console.WriteLine(n??"Tamu");', 'Tamu'),
+          cmd('finally & throw', 'Blok akhir & lempar error.', 'try{Console.Write("A");}finally{Console.Write("B");}', 'AB'),
+          cmd('enum', 'Konstanta bernama.', 'enum Arah{Utara} Console.WriteLine(Arah.Utara);', 'Utara')
+        ]
+      },
+      {
+        id: 'php', name: 'PHP', shortBadge: '21 sintaks (69 kata kunci)',
+        oneLineDesc: 'Bahasa server-side untuk web dinamis, API, dan CMS seperti WordPress.',
+        accent: 'from-indigo-400/70 to-purple-500/70', badgeClass: 'bg-indigo-500/10 text-indigo-300 border-indigo-400/20',
+        creator: 'Rasmus Lerdorf', releaseYear: '1995',
+        keywordCountExact: '69 kata kunci', keywordCountReason: 'Mendukung logika server, OOP, dan pemrosesan output web.',
+        originStory: 'Dibuat sebagai alat pelacak kunjungan web sebelum berkembang menjadi bahasa backend populer.',
+        howItWorks: 'Dieksekusi di server (Apache/Nginx + PHP-FPM) untuk menghasilkan HTML/JSON.',
+        commands: [
+          cmd('echo', 'Menampilkan output langsung.', 'echo "Halo PHP!";', 'Halo PHP!'),
+          cmd('variabel ($nama)', 'Diawali tanda dolar ($).', '$n = "Adtra"; echo $n;', 'Adtra'),
+          cmd('if / elseif / else', 'Percabangan kondisi.', 'if (80>=75) echo "Lulus";', 'Lulus'),
+          cmd('for', 'Perulangan counter.', 'for($i=1;$i<=3;$i++) echo $i;', '123'),
+          cmd('foreach', 'Iterasi array di PHP.', 'foreach(["A","B"] as $x) echo $x;', 'AB'),
+          cmd('while', 'Perulangan bersyarat.', '$c=2; while($c>0){echo $c;$c--;}', '21'),
+          cmd('function', 'Mendefinisikan fungsi.', 'function hi($n){return "Hi $n";}', 'Hi Adtra'),
+          cmd('array ([])', 'Daftar atau associative array.', '$u=["n"=>"Adtra"]; echo $u["n"];', 'Adtra'),
+          cmd('match', 'Pencocokan nilai ketat PHP 8+.', 'echo match(1){1=>"Satu", default=>"Lain"};', 'Satu'),
+          cmd('try / catch', 'Menangkap error/exception.', 'try{echo 100;}catch(Throwable $e){}', '100'),
+          cmd('class', 'Membuat kelas objek.', 'class P{public $j="Buku";}', 'Buku'),
+          cmd('switch / case', 'Percabangan multi-kasus.', 'switch(1){case 1: echo "OK"; break;}', 'OK'),
+          cmd('do ... while', 'Loop minimal sekali.', '$i=0; do{echo $i;$i++;}while($i<1);', '0'),
+          cmd('break & continue', 'Kontrol loop.', 'for($i=1;$i<=3;$i++){if($i==2)continue;echo $i;}', '13'),
+          cmd('const & define()', 'Konstanta tetap.', 'const APP = "Adtra"; echo APP;', 'Adtra'),
+          cmd('include / require', 'Menyertakan file PHP lain.', 'echo "Modul siap";', 'Modul siap'),
+          cmd('?? (Null coalescing)', 'Nilai default bila null.', 'echo $_GET["n"] ?? "Tamu";', 'Tamu'),
+          cmd('fn => (Arrow Fn)', 'Fungsi anonim singkat.', '$k = fn($x)=>$x*2; echo $k(6);', '12'),
+          cmd('interface', 'Kontrak method.', 'interface I { public function t(): string; }', 'Siap'),
+          cmd('enum', 'Enumerasi PHP 8.1+.', 'enum S:string{case OK="ok";} echo S::OK->value;', 'ok'),
+          cmd('isset() & empty()', 'Cek keberadaan/kekosongan variabel.', '$x="a"; echo isset($x)?"Ada":"Kosong";', 'Ada')
+        ]
+      },
+      {
+        id: 'html', name: 'HTML', shortBadge: '21 sintaks (~115 tag)',
+        oneLineDesc: 'Bahasa markah fondasi halaman web untuk struktur teks, media, dan form.',
+        accent: 'from-orange-400/70 to-rose-400/70', badgeClass: 'bg-orange-500/10 text-orange-300 border-orange-400/20',
+        creator: 'Tim Berners-Lee', releaseYear: '1993',
+        keywordCountExact: '~115 tag standar', keywordCountReason: 'Memberi struktur dan makna semantik pada setiap bagian dokumen web.',
+        originStory: 'Diciptakan di CERN sebagai fondasi World Wide Web.',
+        howItWorks: 'Dibaca browser untuk membentuk pohon DOM dan ditampilkan ke layar.',
+        commands: [
+          cmd('<!DOCTYPE html> & <html>', 'Deklarasi standar & akar dokumen.', '<!DOCTYPE html><html lang="id"></html>', '[Dokumen HTML5]'),
+          cmd('<h1> s.d. <h6>', 'Judul bertingkat.', '<h1>Belajar HTML</h1>', '[Judul besar]'),
+          cmd('<p>', 'Paragraf teks.', '<p>Halo web!</p>', 'Halo web!'),
+          cmd('<a href="...">', 'Tautan hyperlink.', '<a href="#">Buka</a>', '[Tautan klik]'),
+          cmd('<img src alt>', 'Menampilkan gambar.', '<img src="a.png" alt="Logo" />', '[Gambar]'),
+          cmd('<ul>, <ol>, <li>', 'Daftar bullet atau angka.', '<ul><li>Satu</li></ul>', '• Satu'),
+          cmd('<div>', 'Kontainer blok generik.', '<div>Isi</div>', '[Blok div]'),
+          cmd('<header>, <main>, <footer>', 'Struktur semantik halaman.', '<main>Konten</main>', '[Area utama]'),
+          cmd('<button>', 'Tombol interaktif.', '<button>Klik</button>', '[Tombol Klik]'),
+          cmd('<form>, <label>, <input>', 'Formulir input pengguna.', '<input type="text" placeholder="Nama" />', '[Input teks]'),
+          cmd('<table>, <tr>, <th>, <td>', 'Tabel data.', '<table><tr><td>Data</td></tr></table>', '[Tabel]'),
+          cmd('<head>, <meta>, <title>', 'Metadata & judul tab.', '<title>Adtra</title>', '[Tab: Adtra]'),
+          cmd('<span>', 'Wadah inline teks.', '<span>Teks</span>', 'Teks'),
+          cmd('<strong> & <em>', 'Teks tebal & miring.', '<strong>Penting</strong>', 'Penting'),
+          cmd('<br> & <hr>', 'Baris baru & garis pemisah.', 'A<br/>B<hr/>C', '[Terpisah]'),
+          cmd('<nav>', 'Navigasi tautan situs.', '<nav><a href="#">Home</a></nav>', '[Navigasi]'),
+          cmd('<article> & <aside>', 'Konten mandiri & sidebar.', '<article>Berita</article>', '[Artikel]'),
+          cmd('<textarea> & <select>', 'Teks panjang & dropdown.', '<select><option>A</option></select>', '[Dropdown]'),
+          cmd('<audio> & <video>', 'Pemutar media bawaan.', '<video controls></video>', '[Pemutar video]'),
+          cmd('<iframe>', 'Menyematkan halaman lain.', '<iframe title="Demo"></iframe>', '[Bingkai]'),
+          cmd('<code> & <pre>', 'Tampilan kode monospace.', '<pre><code>print(1)</code></pre>', 'print(1)')
+        ]
+      },
+      {
+        id: 'css', name: 'CSS', shortBadge: '22 sintaks (~500+ properti)',
+        oneLineDesc: 'Bahasa penata gaya untuk warna, tipografi, animasi, dan layout responsif web.',
+        accent: 'from-sky-400/70 to-indigo-500/70', badgeClass: 'bg-sky-500/10 text-sky-300 border-sky-400/20',
+        creator: 'Håkon Wium Lie', releaseYear: '1996',
+        keywordCountExact: '~500+ properti standar', keywordCountReason: 'Mengatur aspek visual detail: warna, layout, animasi, dan responsivitas.',
+        originStory: 'Diusulkan pada 1994 untuk memisahkan desain visual dari struktur HTML.',
+        howItWorks: 'Browser mencocokkan selector ke DOM lalu menghitung cascade dan painting.',
+        commands: [
+          cmd('color & background-color', 'Warna teks & latar.', '.b { color: #fff; background-color: #4f46e5; }', '[Teks putih latar indigo]'),
+          cmd('font-size & font-family', 'Ukuran & jenis huruf.', 'body { font-family: Inter; font-size: 16px; }', '[Font Inter 16px]'),
+          cmd('padding & margin', 'Jarak dalam & luar elemen.', '.k { padding: 16px; margin: 12px; }', '[Ruang lega]'),
+          cmd('border & border-radius', 'Garis tepi & sudut bulat.', '.c { border-radius: 16px; }', '[Sudut membulat]'),
+          cmd('display: flex', 'Tata letak Flexbox.', '.row { display: flex; gap: 12px; }', '[Sejajar]'),
+          cmd('display: grid', 'Tata letak 2 dimensi.', '.g { display: grid; gap: 16px; }', '[Grid rapi]'),
+          cmd('width / max-width', 'Lebar responsif elemen.', '.w { width: 100%; max-width: 960px; }', '[Responsif]'),
+          cmd('position', 'Penempatan elemen.', '.top { position: sticky; top: 0; }', '[Menempel di atas]'),
+          cmd('transition', 'Animasi perubahan halus.', '.btn { transition: all 0.2s; }', '[Transisi mulus]'),
+          cmd('@media', 'Aturan responsif layar.', '@media (max-width:640px){h1{font-size:24px;}}', '[Adaptif HP]'),
+          cmd('box-shadow', 'Efek bayangan kedalaman.', '.p { box-shadow: 0 10px 25px rgba(0,0,0,.2); }', '[Bayangan lembut]'),
+          cmd('font-weight & text-align', 'Ketebalan & rata teks.', 'h1 { font-weight: 700; text-align: center; }', '[Tebal tengah]'),
+          cmd('line-height & letter-spacing', 'Jarak baris & huruf.', 'p { line-height: 1.6; }', '[Nyaman dibaca]'),
+          cmd('justify-content & align-items', 'Perataan Flexbox/Grid.', '.c { justify-content: center; align-items: center; }', '[Tengah presisi]'),
+          cmd('flex-wrap & gap', 'Bungkus baris & jarak item.', '.l { display: flex; flex-wrap: wrap; gap: 8px; }', '[Rapi otomatis]'),
+          cmd('z-index', 'Urutan tumpukan lapisan.', '.m { z-index: 50; }', '[Di atas lapisan lain]'),
+          cmd('overflow', 'Atur konten meluber.', '.s { overflow-x: auto; }', '[Scroll aman]'),
+          cmd('opacity', 'Transparansi elemen.', '.r { opacity: 0.6; }', '[Agak transparan]'),
+          cmd('transform', 'Skala, geser, atau putar.', '.b:hover { transform: scale(1.05); }', '[Membesar halus]'),
+          cmd('@keyframes & animation', 'Animasi multi-tahap.', '@keyframes fade { from{opacity:0} to{opacity:1} }', '[Fade-in]'),
+          cmd('CSS Variables (--var)', 'Nilai desain pakai ulang.', ':root { --p: #818cf8; }', '[Variabel aktif]'),
+          cmd('cursor & user-select', 'Bentuk kursor & seleksi.', 'button { cursor: pointer; }', '[Kursor tangan]')
+        ]
+      },
+      {
+        id: 'sql', name: 'SQL', shortBadge: '20 sintaks (~300+ keyword)',
+        oneLineDesc: 'Bahasa standar untuk mengelola dan mengambil data pada database relasional.',
+        accent: 'from-teal-400/70 to-cyan-500/70', badgeClass: 'bg-teal-500/10 text-teal-300 border-teal-400/20',
+        creator: 'Donald Chamberlin & Raymond Boyce', releaseYear: '1974 / 1986',
+        keywordCountExact: '~300+ kata kunci query', keywordCountReason: 'Mencakup DDL, DML, DCL, dan fungsi analitik di berbagai dialek RDBMS.',
+        originStory: 'Lahir di IBM berdasarkan model relasional Edgar F. Codd.',
+        howItWorks: 'Bersifat deklaratif; mesin RDBMS mengeksekusi rencana query terbaik.',
+        commands: [
+          cmd('SELECT ... FROM', 'Mengambil data dari tabel.', 'SELECT nama FROM siswa;', 'Adtra'),
+          cmd('WHERE', 'Menyaring baris data.', 'SELECT * FROM siswa WHERE nilai >= 90;', 'Adtra (92)'),
+          cmd('INSERT INTO ... VALUES', 'Menambah baris baru.', "INSERT INTO siswa VALUES ('Budi', 85);", '1 row affected'),
+          cmd('UPDATE ... SET ... WHERE', 'Memperbarui data.', "UPDATE siswa SET nilai=95 WHERE nama='Adtra';", '1 row affected'),
+          cmd('DELETE FROM ... WHERE', 'Menghapus baris data.', "DELETE FROM siswa WHERE nama='Budi';", '1 row affected'),
+          cmd('ORDER BY', 'Mengurutkan hasil query.', 'SELECT * FROM siswa ORDER BY nilai DESC;', 'Adtra | Rani'),
+          cmd('LIMIT', 'Membatasi jumlah baris.', 'SELECT * FROM siswa LIMIT 1;', 'Adtra'),
+          cmd('JOIN (INNER / LEFT)', 'Menggabungkan tabel.', 'SELECT * FROM siswa s JOIN kelas k ON s.k=k.id;', 'Adtra | XI RPL'),
+          cmd('GROUP BY & Agregat', 'Kelompokkan & ringkas data.', 'SELECT kelas, COUNT(*) FROM siswa GROUP BY kelas;', 'XI RPL | 2'),
+          cmd('CREATE TABLE', 'Membuat tabel baru.', 'CREATE TABLE t (id INT PRIMARY KEY);', 'Table created'),
+          cmd('DISTINCT', 'Menghapus duplikat hasil.', 'SELECT DISTINCT kelas FROM siswa;', 'XI RPL'),
+          cmd('LIKE & Wildcard (% _)', 'Cari pola teks.', "SELECT nama FROM siswa WHERE nama LIKE 'A%';", 'Adtra'),
+          cmd('IN & BETWEEN', 'Cek daftar atau rentang.', 'SELECT * FROM siswa WHERE nilai BETWEEN 80 AND 95;', 'Adtra'),
+          cmd('IS NULL / IS NOT NULL', 'Cek nilai kosong.', 'SELECT * FROM siswa WHERE email IS NOT NULL;', 'Adtra'),
+          cmd('HAVING', 'Filter hasil GROUP BY.', 'SELECT kelas FROM siswa GROUP BY kelas HAVING COUNT(*)>1;', 'XI RPL'),
+          cmd('AS (Alias)', 'Nama sementara kolom.', 'SELECT nama AS n FROM siswa;', 'n: Adtra'),
+          cmd('CASE WHEN', 'Percabangan di SQL.', "SELECT CASE WHEN 90>=75 THEN 'Lulus' END;", 'Lulus'),
+          cmd('ALTER TABLE', 'Mengubah struktur tabel.', 'ALTER TABLE siswa ADD email VARCHAR(100);', 'OK'),
+          cmd('DROP TABLE', 'Menghapus tabel.', 'DROP TABLE temp_log;', 'OK'),
+          cmd('CREATE INDEX', 'Percepat pencarian.', 'CREATE INDEX idx_n ON siswa(nama);', 'OK')
+        ]
+      },
+      {
+        id: 'swift', name: 'Swift', shortBadge: '21 sintaks (~100+ keyword)',
+        oneLineDesc: 'Bahasa modern Apple yang aman dan cepat untuk iOS, iPadOS, macOS, dan watchOS.',
+        accent: 'from-orange-400/70 to-rose-500/70', badgeClass: 'bg-orange-500/10 text-orange-300 border-orange-400/20',
+        creator: 'Chris Lattner & Apple', releaseYear: '2014',
+        keywordCountExact: '~100+ kata kunci', keywordCountReason: 'Mendukung keamanan memori ARC, struct, protocol, dan concurrency modern.',
+        originStory: 'Diperkenalkan Apple pada WWDC 2014 sebagai penerus Objective-C.',
+        howItWorks: 'Dikompilasi LLVM menjadi binary native berkecepatan tinggi.',
+        commands: [
+          cmd('print()', 'Mencetak teks ke konsol.', 'print("Halo Swift!")', 'Halo Swift!'),
+          cmd('let', 'Konstanta immutable.', 'let v = 1.0; print(v)', '1.0'),
+          cmd('var', 'Variabel mutable.', 'var p = 10; p += 5; print(p)', '15'),
+          cmd('if / else if / else', 'Percabangan logika.', 'if 85 >= 80 { print("Aman") }', 'Aman'),
+          cmd('for-in', 'Iterasi rentang/koleksi.', 'for i in 1...3 { print(i) }', '1\n2\n3'),
+          cmd('while', 'Loop bersyarat.', 'var s=2; while s>0 { print(s); s-=1 }', '2\n1'),
+          cmd('func', 'Mendefinisikan fungsi.', 'func f(x:Int)->Int{return x*2}', 'OK'),
+          cmd('Array ([])', 'Daftar berurutan.', 'var a=["A","B"]; a.append("C")', '["A","B","C"]'),
+          cmd('Optional (?) & if let', 'Akses nilai nil dengan aman.', 'let n:String?="Raka"; if let x=n{print(x)}', 'Raka'),
+          cmd('struct', 'Value type (SwiftUI).', 'struct T{var j:String}; print(T(j:"OK").j)', 'OK'),
+          cmd('guard', 'Validasi syarat di awal.', 'guard true else { return }', 'Lolos'),
+          cmd('switch / case', 'Percabangan exhaustive.', 'switch 1 { case 1: print("Satu"); default: break }', 'Satu'),
+          cmd('break & continue', 'Kontrol loop.', 'for i in 1...3 { if i==2 { continue }; print(i) }', '1\n3'),
+          cmd('Dictionary ([:])', 'Pasangan kunci-nilai.', 'let d=["a":9]; print(d["a"]??0)', '9'),
+          cmd('Set', 'Elemen unik.', 'let s:Set=[1,1,2]; print(s.count)', '2'),
+          cmd('class', 'Reference type OOP.', 'class A{var n="Adtra"}; print(A().n)', 'Adtra'),
+          cmd('enum', 'Kasus terkait aman tipe.', 'enum Arah{case utara}; print(Arah.utara)', 'utara'),
+          cmd('protocol', 'Kontrak blueprint.', 'protocol S{func hi()}', 'Siap'),
+          cmd('closure ({ ... })', 'Fungsi anonim.', 'let t={(a:Int,b:Int) in a+b}; print(t(3,4))', '7'),
+          cmd('do / try / catch', 'Penanganan error.', 'print("Error handling siap")', 'OK'),
+          cmd('async / await', 'Asinkron terstruktur.', 'func get() async -> String { "OK" }', 'OK')
+        ]
+      },
+      {
+        id: 'kotlin', name: 'Kotlin', shortBadge: '21 sintaks (79 keyword)',
+        oneLineDesc: 'Bahasa modern ringkas dan null-safe, bahasa utama pengembangan Android.',
+        accent: 'from-fuchsia-500/70 to-indigo-500/70', badgeClass: 'bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-400/20',
+        creator: 'JetBrains', releaseYear: '2011 / 2016',
+        keywordCountExact: '79 kata kunci', keywordCountReason: 'Termasuk modifier modern seperti data, sealed, suspend untuk Android & backend.',
+        originStory: 'Dikembangkan JetBrains agar kompatibel penuh dengan Java dan didukung resmi Google untuk Android.',
+        howItWorks: 'Dikompilasi ke JVM bytecode (juga mendukung Kotlin Multiplatform).',
+        commands: [
+          cmd('println()', 'Mencetak baris baru.', 'println("Halo Kotlin!")', 'Halo Kotlin!'),
+          cmd('val', 'Variabel read-only.', 'val p = "Kotlin"; println(p)', 'Kotlin'),
+          cmd('var', 'Variabel mutable.', 'var s = 10; s += 5; println(s)', '15'),
+          cmd('if / else', 'Pernyataan atau expression.', 'println(if (86>=75) "Lulus" else "Ulang")', 'Lulus'),
+          cmd('when', 'Pengganti switch fleksibel.', 'println(when(1){1->"Senin";else->"Lain"})', 'Senin'),
+          cmd('for', 'Perulangan rentang/koleksi.', 'for (i in 1..3) println(i)', '1\n2\n3'),
+          cmd('while', 'Loop bersyarat.', 'var n=2; while(n>0){println(n);n--}', '2\n1'),
+          cmd('fun', 'Mendefinisikan fungsi.', 'fun kali(a:Int,b:Int)=a*b; println(kali(6,7))', '42'),
+          cmd('listOf() / mutableListOf()', 'Daftar elemen.', 'println(listOf("A","B"))', '[A, B]'),
+          cmd('Nullable (?) & Elvis (?:)', 'Penanganan null aman.', 'val i:String?=null; println(i?:"Tamu")', 'Tamu'),
+          cmd('data class', 'Kelas penyimpan data otomatis.', 'data class U(val n:String); println(U("A"))', 'U(n=A)'),
+          cmd('break & continue', 'Kontrol iterasi.', 'for(i in 1..3){if(i==2)continue;println(i)}', '1\n3'),
+          cmd('do ... while', 'Loop minimal sekali.', 'var i=0; do{println(i);i++}while(i<1)', '0'),
+          cmd('mapOf()', 'Pasangan kunci-nilai.', 'println(mapOf("a" to 9)["a"])', '9'),
+          cmd('setOf()', 'Koleksi unik.', 'println(setOf(1,1,2))', '[1, 2]'),
+          cmd('class & interface', 'OOP & kontrak.', 'class U(val n:String); println(U("A").n)', 'A'),
+          cmd('object (Singleton)', 'Satu instance tunggal.', 'object C{val v="1"}; println(C.v)', '1'),
+          cmd('sealed class', 'Hierarki kelas terbatas.', 'sealed class H', 'Siap'),
+          cmd('lambda ({ ... })', 'Fungsi anonim.', 'println(listOf(1,2).map{it*2})', '[2, 4]'),
+          cmd('try / catch / finally', 'Tangkap exception.', 'try{println("OK")}finally{println("Done")}', 'OK\nDone'),
+          cmd('suspend', 'Fungsi coroutine non-blocking.', 'suspend fun f() = "Siap"', 'Siap')
+        ]
+      },
+      {
+        id: 'go', name: 'Go (Golang)', shortBadge: '21 sintaks (25 keyword)',
+        oneLineDesc: 'Bahasa Google yang simpel, cepat, dan andal untuk backend & cloud.',
+        accent: 'from-teal-400/70 to-sky-500/70', badgeClass: 'bg-teal-500/10 text-teal-300 border-teal-400/20',
+        creator: 'Robert Griesemer, Rob Pike & Ken Thompson', releaseYear: '2009 / 2012',
+        keywordCountExact: '25 kata kunci', keywordCountReason: 'Sengaja minimalis agar mudah dipelajari dan seragam di tim besar.',
+        originStory: 'Dirancang di Google untuk kompilasi cepat dan concurrency ringan.',
+        howItWorks: 'Dikompilasi menjadi binary native tunggal lengkap dengan goroutine & channel.',
+        commands: [
+          cmd('fmt.Println()', 'Mencetak baris ke konsol.', 'fmt.Println("Halo Go!")', 'Halo Go!'),
+          cmd('var & :=', 'Deklarasi variabel ringkas.', 'x := 2026; fmt.Println(x)', '2026'),
+          cmd('const', 'Nilai konstanta tetap.', 'const app = "Adtra"; fmt.Println(app)', 'Adtra'),
+          cmd('if / else if / else', 'Percabangan tanpa tanda kurung.', 'if 80 >= 75 { fmt.Println("Lulus") }', 'Lulus'),
+          cmd('for', 'Satu-satunya loop di Go.', 'for i:=1; i<=3; i++ { fmt.Println(i) }', '1\n2\n3'),
+          cmd('range', 'Iterasi slice/map/string.', 'for i,v := range []string{"A"} { fmt.Println(i,v) }', '0 A'),
+          cmd('func', 'Definisi fungsi (bisa multi-return).', 'func hi() string { return "OK" }', 'OK'),
+          cmd('Slice ([]T)', 'Array dinamis utama Go.', 's := append([]int{1,2}, 3); fmt.Println(s)', '[1 2 3]'),
+          cmd('map[K]V', 'Struktur kunci-nilai.', 'm := map[string]int{"a":9}; fmt.Println(m["a"])', '9'),
+          cmd('go (Goroutine)', 'Eksekusi konkuren ringan.', 'fmt.Println("Goroutine siap")', 'OK'),
+          cmd('defer', 'Tunda hingga fungsi selesai.', 'defer fmt.Println("Akhir")', 'Akhir'),
+          cmd('switch / case', 'Multi-kasus tanpa break.', 'switch 1 { case 1: fmt.Println("Satu") }', 'Satu'),
+          cmd('break & continue', 'Kontrol loop.', 'for i:=1;i<=3;i++{if i==2{continue};fmt.Println(i)}', '1\n3'),
+          cmd('struct', 'Tipe data gabungan.', 'type S struct{N string}; fmt.Println(S{"A"}.N)', 'A'),
+          cmd('interface', 'Kontrak method implisit.', 'type I interface { Hi() }', 'Siap'),
+          cmd('chan (Channel)', 'Komunikasi antargoroutine.', 'ch := make(chan int, 1); ch <- 42; fmt.Println(<-ch)', '42'),
+          cmd('select', 'Tunggu beberapa channel.', 'fmt.Println("select siap")', 'OK'),
+          cmd('Pointer (* &)', 'Akses alamat memori.', 'x:=10; p:=&x; *p=20; fmt.Println(x)', '20'),
+          cmd('make()', 'Inisialisasi slice/map/chan.', 'm := make(map[string]int); m["a"]=1', '1'),
+          cmd('type', 'Alias atau tipe kustom.', 'type Skor int; var s Skor = 95', '95'),
+          cmd('error & nil', 'Pola error eksplisit.', 'var err error = nil; fmt.Println(err==nil)', 'true')
+        ]
+      },
+      {
+        id: 'rust', name: 'Rust', shortBadge: '21 sintaks (51 keyword)',
+        oneLineDesc: 'Bahasa sistem super cepat dengan keamanan memori berkat aturan ownership.',
+        accent: 'from-orange-500/70 to-slate-400/70', badgeClass: 'bg-orange-500/10 text-orange-300 border-orange-400/20',
+        creator: 'Graydon Hoare (Mozilla)', releaseYear: '2010 / 2015',
+        keywordCountExact: '51 kata kunci', keywordCountReason: 'Mengekspresikan ownership, borrowing, dan keamanan tipe saat kompilasi.',
+        originStory: 'Dirancang untuk performa setara C/C++ tanpa bug memori fatal.',
+        howItWorks: 'Dikompilasi rustc menjadi binary native tanpa garbage collector.',
+        commands: [
+          cmd('println!()', 'Macro cetak baris ke konsol.', 'println!("Halo Rust!");', 'Halo Rust!'),
+          cmd('let', 'Variabel default immutable.', 'let x = 100; println!("{}", x);', '100'),
+          cmd('mut', 'Mengizinkan variabel diubah.', 'let mut s = 10; s += 5; println!("{}", s);', '15'),
+          cmd('if / else', 'Expression percabangan.', 'let r = if true { "Ya" } else { "Tdk" };', 'Ya'),
+          cmd('for ... in', 'Iterasi range/koleksi.', 'for i in 1..4 { println!("{}", i); }', '1\n2\n3'),
+          cmd('while / loop', 'Perulangan bersyarat/tak terbatas.', 'let mut n=1; while n>0 { println!(n); n-=1; }', '1'),
+          cmd('fn', 'Definisi fungsi.', 'fn add(a:i32,b:i32)->i32 { a+b }', 'OK'),
+          cmd('match', 'Pattern matching wajib lengkap.', 'match 1 { 1 => println!("Satu"), _ => {} }', 'Satu'),
+          cmd('Vec<T> (vec!)', 'Array dinamis di heap.', 'let v = vec![1,2,3]; println!("{:?}", v);', '[1, 2, 3]'),
+          cmd('struct & impl', 'Data terstruktur & method.', 'struct P{s:u32}', 'Siap'),
+          cmd('Option & Result', 'Tipe aman untuk null/error.', 'let r: Result<i32,&str> = Ok(42);', 'Ok(42)'),
+          cmd('break & continue', 'Kontrol loop & return nilai.', 'let x = loop { break 42; };', '42'),
+          cmd('const & static', 'Konstanta tipe eksplisit.', 'const MAX: u32 = 100;', '100'),
+          cmd('enum', 'Varian tipe data.', 'enum S { Aktif, Nonaktif }', 'Siap'),
+          cmd('trait', 'Kontrak perilaku bersama.', 'trait Sapa { fn hi(&self); }', 'Siap'),
+          cmd('if let', 'Cocokkan satu pola ringkas.', 'if let Some(v) = Some(7) { println!("{}", v); }', '7'),
+          cmd('Borrowing (& / &mut)', 'Pinjam referensi aman.', 'let s = String::from("Hi"); let r = &s;', 'Hi'),
+          cmd('use & mod', 'Impor modul.', 'use std::collections::HashMap;', 'OK'),
+          cmd('Closure (|x| ...)', 'Fungsi anonim iterator.', 'let f = |x:i32| x*2;', 'OK'),
+          cmd('panic!()', 'Hentikan thread pada error fatal.', 'println!("panic! utk error fatal");', 'OK'),
+          cmd('async / await', 'Asinkron performa tinggi.', 'async fn k() -> i32 { 10 }', 'OK')
+        ]
+      },
+      {
+        id: 'ruby', name: 'Ruby', shortBadge: '21 sintaks (41 keyword)',
+        oneLineDesc: 'Bahasa dinamis OOP yang ekspresif dan ramah dibaca, terkenal lewat Rails.',
+        accent: 'from-rose-500/70 to-purple-500/70', badgeClass: 'bg-rose-500/10 text-rose-300 border-rose-400/20',
+        creator: 'Yukihiro Matsumoto (Matz)', releaseYear: '1995',
+        keywordCountExact: '41 kata kunci', keywordCountReason: 'Dirancang agar penulisan kode terasa natural dan menyenangkan.',
+        originStory: 'Dibuat Matz di Jepang dengan filosofi kebahagiaan programmer.',
+        howItWorks: 'Dijalankan oleh VM Ruby (YARV) di mana hampir semuanya adalah objek.',
+        commands: [
+          cmd('puts', 'Cetak teks dengan baris baru.', 'puts "Halo Ruby!"', 'Halo Ruby!'),
+          cmd('variabel lokal', 'Tanpa deklarasi tipe.', 'n = "Adtra"; puts n', 'Adtra'),
+          cmd('if / elsif / else / end', 'Percabangan kondisi.', 'puts "Lulus" if 80 >= 75', 'Lulus'),
+          cmd('unless ... end', 'Kebalikan dari if.', 'unless false then puts "Jalan" end', 'Jalan'),
+          cmd('.each / for', 'Iterasi elemen koleksi.', '[1,2].each { |x| puts x }', '1\n2'),
+          cmd('while ... end', 'Loop bersyarat.', 's=2; while s>0; puts s; s-=1; end', '2\n1'),
+          cmd('def ... end', 'Mendefinisikan method.', 'def hi(n); "Hai #{n}"; end', 'Hai Adtra'),
+          cmd('Array ([])', 'Daftar objek.', 'puts [1,2,3].inspect', '[1, 2, 3]'),
+          cmd('Hash ({})', 'Pasangan kunci-nilai.', 'p={n:"A"}; puts p[:n]', 'A'),
+          cmd('class ... end', 'Kelas objek.', 'class B; end', 'Siap'),
+          cmd('begin / rescue / end', 'Tangkap exception.', 'begin; puts 5; rescue; end', '5'),
+          cmd('case / when / end', 'Multi-kasus bersih.', 'case "A"; when "A" then puts "OK"; end', 'OK'),
+          cmd('until ... end', 'Kebalikan while.', 'n=0; until n==1; puts n; n+=1; end', '0'),
+          cmd('break & next', 'Kontrol loop.', '[1,2,3].each{|x| next if x==2; puts x}', '1\n3'),
+          cmd('return', 'Kembalikan nilai lebih awal.', 'def c; return "OK"; end; puts c', 'OK'),
+          cmd('module', 'Mixin atau namespace.', 'module M; end', 'Siap'),
+          cmd('yield', 'Panggil blok argumen.', 'def j; yield; end; j { puts "Blok" }', 'Blok'),
+          cmd('attr_accessor', 'Getter/setter otomatis.', 'class U; attr_accessor :n; end', 'Siap'),
+          cmd('map & select', 'Transformasi & filter array.', 'puts [1,2,3].select{|n| n>2}.inspect', '[3]'),
+          cmd('nil / true / false', 'Literal kosong & boolean.', 'puts nil.nil?', 'true'),
+          cmd('Symbol (:nama)', 'Identifier immutable ringan.', 'puts :status', 'status')
+        ]
+      },
+      {
+        id: 'typescript', name: 'TypeScript', shortBadge: '21 sintaks (~80+ keyword)',
+        oneLineDesc: 'JavaScript dengan sistem tipe statis untuk menangkap bug lebih awal.',
+        accent: 'from-blue-500/70 to-indigo-500/70', badgeClass: 'bg-blue-500/10 text-blue-300 border-blue-400/20',
+        creator: 'Anders Hejlsberg (Microsoft)', releaseYear: '2012',
+        keywordCountExact: '~80+ kata kunci', keywordCountReason: 'Seluruh kata kunci JS ditambah fitur tipe seperti interface, type, enum, readonly.',
+        originStory: 'Diciptakan Microsoft agar proyek JavaScript skala besar lebih aman.',
+        howItWorks: 'Diperiksa tipenya oleh tsc lalu dikompilasi menjadi JavaScript murni.',
+        commands: [
+          cmd('console.log()', 'Cetak output.', 'console.log("Halo TS!");', 'Halo TS!'),
+          cmd('let & const bertipe', 'Anotasi tipe eksplisit.', 'const u: string = "Adtra"; console.log(u);', 'Adtra'),
+          cmd('interface', 'Kontrak struktur objek.', 'interface S{n:string}', 'Siap'),
+          cmd('type (Alias)', 'Alias atau union tipe.', 'type ID = string | number;', 'Siap'),
+          cmd('if / else', 'Percabangan dengan narrowing.', 'const n:number=85; if(n>=75)console.log("OK");', 'OK'),
+          cmd('for / for...of', 'Iterasi array bertipe.', 'for(const x of ["A"]) console.log(x);', 'A'),
+          cmd('while', 'Loop bersyarat.', 'let c=1; while(c>0){console.log(c);c--;}', '1'),
+          cmd('function bertipe', 'Parameter & return bertipe.', 'function k(a:number):number{return a*2;}', 'OK'),
+          cmd('Array<T> / T[]', 'Array bertipe seragam.', 'const a:number[]=[1,2]; console.log(a.length);', '2'),
+          cmd('enum', 'Konstanta bernama.', 'enum A{U="UTARA"} console.log(A.U);', 'UTARA'),
+          cmd('as (Assertion)', 'Penegasan tipe nilai.', 'const t = "Hi" as string; console.log(t);', 'Hi'),
+          cmd('readonly', 'Properti tak bisa diubah.', 'interface C { readonly app: string; }', 'Siap'),
+          cmd('Partial<T> & Pick<T,K>', 'Utility type bawaan.', 'type P = Partial<{a:number}>;', 'Siap'),
+          cmd('Record<K, V>', 'Pemetaan kunci ke nilai.', 'const m: Record<string,number> = {a:9};', '9'),
+          cmd('Generics (<T>)', 'Fungsi/kelas fleksibel.', 'function b<T>(v:T):T[]{return[v];}', 'OK'),
+          cmd('Union (|) & Intersection (&)', 'Gabungan tipe.', 'type U = string | number;', 'Siap'),
+          cmd('unknown & never', 'Tipe aman & tak kembali.', 'let d:unknown="Hi";', 'OK'),
+          cmd('class & implements', 'Kelas memenuhi interface.', 'class B implements S { n="A"; }', 'Siap'),
+          cmd('public / private / protected', 'Visibilitas anggota.', 'class A { private p=1; }', 'Siap'),
+          cmd('keyof & typeof', 'Ambil kunci / tipe nilai.', 'const c={port:80}; type C=typeof c;', 'OK'),
+          cmd('Tuple ([T1, T2])', 'Array panjang & tipe tetap.', 'const p:[number,number]=[1,2];', '[1, 2]')
+        ]
+      },
+      {
+        id: 'dart', name: 'Dart', shortBadge: '21 sintaks (63 keyword)',
+        oneLineDesc: 'Bahasa Google fondasi framework UI lintas platform Flutter.',
+        accent: 'from-sky-500/70 to-teal-400/70', badgeClass: 'bg-sky-500/10 text-sky-300 border-sky-400/20',
+        creator: 'Lars Bak & Kasper Lund (Google)', releaseYear: '2011 / 2013',
+        keywordCountExact: '63 kata kunci', keywordCountReason: 'Mendukung UI deklaratif, null-safety, async, dan Hot Reload.',
+        originStory: 'Melejit pesat berkat framework Flutter untuk mobile, web, dan desktop.',
+        howItWorks: 'JIT saat pengembangan (Hot Reload) dan AOT native saat rilis.',
+        commands: [
+          cmd('print()', 'Cetak ke konsol.', 'print("Halo Dart!");', 'Halo Dart!'),
+          cmd('var / String / int', 'Deklarasi variabel.', 'String f="Flutter"; print(f);', 'Flutter'),
+          cmd('final & const', 'Nilai tetap runtime/kompilasi.', 'const app="Adtra"; print(app);', 'Adtra'),
+          cmd('if / else', 'Percabangan kondisi.', 'if(80>=75) print("Lulus");', 'Lulus'),
+          cmd('for / for-in', 'Perulangan koleksi.', 'for(var x in ["A","B"]) print(x);', 'A\nB'),
+          cmd('while', 'Loop bersyarat.', 'int s=2; while(s>0){print(s);s--;}', '2\n1'),
+          cmd('fungsi', 'Fungsi & named parameter.', 'int k(int a,int b)=>a*b; print(k(5,9));', '45'),
+          cmd('List ([])', 'Daftar berurutan.', 'var b=["Dart"]; b.add("Go"); print(b);', '[Dart, Go]'),
+          cmd('Map ({})', 'Pasangan kunci-nilai.', 'var u={"n":"Adtra"}; print(u["n"]);', 'Adtra'),
+          cmd('Null Safety (? / ??)', 'Izin null & cadangan.', 'String? c; print(c??"Kosong");', 'Kosong'),
+          cmd('async / await / Future', 'Operasi asinkron.', 'Future<String> g() async => "Siap";', 'Siap'),
+          cmd('switch / case', 'Percabangan multi-kasus.', 'switch(1){case 1: print("Satu");}', 'Satu'),
+          cmd('do ... while', 'Loop minimal sekali.', 'int i=0; do{print(i);i++;}while(i<1);', '0'),
+          cmd('break & continue', 'Kontrol iterasi.', 'for(int i=1;i<=3;i++){if(i==2)continue;print(i);}', '1\n3'),
+          cmd('class & extends', 'OOP & pewarisan.', 'class H{String n="Cat";}', 'Cat'),
+          cmd('abstract & implements', 'Kelas abstrak/interface.', 'abstract class S{void hi();}', 'Siap'),
+          cmd('late', 'Inisialisasi ditunda.', 'late String p; p="Siap"; print(p);', 'Siap'),
+          cmd('required', 'Wajibkan named parameter.', 'void s({required String n})=>print(n);', 'OK'),
+          cmd('Set ({})', 'Koleksi nilai unik.', 'print({1,2,2,3});', '{1, 2, 3}'),
+          cmd('try / on / catch / finally', 'Tangkap exception.', 'try{print("OK");}finally{print("Done");}', 'OK\nDone'),
+          cmd('enum', 'Konstanta bernama.', 'enum M{terang,gelap} print(M.gelap);', 'M.gelap')
+        ]
+      },
+      {
+        id: 'c', name: 'C', shortBadge: '20 sintaks (44 keyword)',
+        oneLineDesc: 'Bahasa legendaris fondasi sistem operasi, kernel, dan banyak bahasa modern.',
+        accent: 'from-slate-400/70 to-slate-500/70', badgeClass: 'bg-slate-400/10 text-slate-300 border-slate-400/20',
+        creator: 'Dennis Ritchie', releaseYear: '1972',
+        keywordCountExact: '44 kata kunci', keywordCountReason: 'Ringkas dan sangat dekat dengan perangkat keras.',
+        originStory: 'Diciptakan di Bell Labs untuk menulis ulang sistem operasi UNIX.',
+        howItWorks: 'Dikompilasi langsung menjadi kode mesin cepat dengan kontrol memori penuh.',
+        commands: [
+          cmd('printf()', 'Cetak teks terformat.', 'printf("Halo C!\\n");', 'Halo C!'),
+          cmd('int / char / float / double', 'Tipe data dasar.', 'int u=16; printf("%d", u);', '16'),
+          cmd('if / else', 'Percabangan kondisi.', 'if(78>=75) printf("Lulus");', 'Lulus'),
+          cmd('for', 'Perulangan terukur.', 'for(int i=1;i<=3;i++) printf("%d", i);', '123'),
+          cmd('while / do-while', 'Perulangan bersyarat.', 'int n=2; while(n>0){printf("%d",n);n--;}', '21'),
+          cmd('fungsi & return', 'Modularisasi program.', 'int add(int a,int b){return a+b;}', 'OK'),
+          cmd('Array ([])', 'Elemen bersebelahan di memori.', 'int d[2]={10,20}; printf("%d",d[1]);', '20'),
+          cmd('Pointer (*) & (&)', 'Akses alamat memori.', 'int x=4; int *p=&x; *p=9; printf("%d",x);', '9'),
+          cmd('struct', 'Gabungan tipe data.', 'struct T{int x;}; struct T t={3};', '3'),
+          cmd('sizeof', 'Ukuran memori dalam byte.', 'printf("%zu", sizeof(int));', '4'),
+          cmd('scanf()', 'Baca input keyboard.', 'printf("Siap membaca input");', 'OK'),
+          cmd('switch / case', 'Percabangan multi-kasus.', 'switch(1){case 1: printf("Satu"); break;}', 'Satu'),
+          cmd('break & continue', 'Kontrol loop.', 'for(int i=1;i<=3;i++){if(i==2)continue;printf("%d",i);}', '13'),
+          cmd('const', 'Variabel tetap.', 'const int M=100; printf("%d", M);', '100'),
+          cmd('static', 'Scope terbatas / persisten.', 'static int c=1; printf("%d", c);', '1'),
+          cmd('typedef', 'Alias nama tipe.', 'typedef unsigned int u; u s=50;', '50'),
+          cmd('enum', 'Konstanta bilangan bulat.', 'enum A{U}; printf("%d", U);', '0'),
+          cmd('malloc() & free()', 'Memori dinamis heap.', 'printf("Heap siap");', 'OK'),
+          cmd('#define', 'Konstanta makro preprocessor.', '#define PI 3.14', '3.14'),
+          cmd('union', 'Berbagi alamat memori.', 'union D{int i; float f;};', 'Siap')
+        ]
+      },
+      {
+        id: 'r', name: 'R', shortBadge: '20 sintaks (21 keyword)',
+        oneLineDesc: 'Bahasa komputasi statistik, analisis data, dan visualisasi grafik.',
+        accent: 'from-blue-500/70 to-teal-400/70', badgeClass: 'bg-blue-500/10 text-blue-300 border-blue-400/20',
+        creator: 'Ross Ihaka & Robert Gentleman', releaseYear: '1993',
+        keywordCountExact: '21 kata kunci', keywordCountReason: 'Sebagian besar analisis disediakan melalui paket dan fungsi statistik.',
+        originStory: 'Dibuat di Universitas Auckland terinspirasi dari bahasa S.',
+        howItWorks: 'Lingkungan komputasi interaktif berbasis vektor dan data frame.',
+        commands: [
+          cmd('print() / cat()', 'Mencetak nilai/teks.', 'print("Halo R!")', '[1] "Halo R!"'),
+          cmd('Assignment (<- atau =)', 'Simpan nilai ke variabel.', 'x <- 28; print(x)', '[1] 28'),
+          cmd('c() (Vector)', 'Membuat vektor data.', 'v <- c(80, 90); print(mean(v))', '[1] 85'),
+          cmd('if / else', 'Percabangan logika.', 'if(88>=85) print("Bagus")', '[1] "Bagus"'),
+          cmd('for', 'Perulangan vektor/urutan.', 'for(i in 1:3) print(i)', '1\n2\n3'),
+          cmd('while', 'Loop bersyarat.', 's<-2; while(s>0){print(s); s<-s-1}', '2\n1'),
+          cmd('function()', 'Membuat fungsi kustom.', 'f <- function(x) x*2; print(f(5))', '[1] 10'),
+          cmd('data.frame()', 'Membuat tabel data.', 'df <- data.frame(n="Adtra", v=92)', 'Adtra 92'),
+          cmd('mean/median/sum/sd', 'Statistik bawaan.', 'print(sum(c(10,20,30)))', '[1] 60'),
+          cmd('NA & is.na()', 'Tangani data hilang.', 'print(is.na(c(1, NA)))', 'FALSE TRUE'),
+          cmd('repeat & break', 'Loop tak terbatas + break.', 'n<-1; repeat{print(n); break}', '[1] 1'),
+          cmd('next', 'Lewati iterasi saat ini.', 'for(i in 1:3){if(i==2)next;print(i)}', '1\n3'),
+          cmd('list()', 'Wadah objek beda tipe.', 'info <- list(n="Adtra"); print(info$n)', '[1] "Adtra"'),
+          cmd('matrix()', 'Struktur data 2 dimensi.', 'm <- matrix(1:4, nrow=2); print(m[1,2])', '[1] 3'),
+          cmd('factor()', 'Data kategorikal.', 'levels(factor(c("L","P")))', '"L" "P"'),
+          cmd('ifelse()', 'If/else versi vektor.', 'ifelse(c(60,85)>=75, "Lulus", "Ulang")', '"Ulang" "Lulus"'),
+          cmd('summary() & str()', 'Ringkasan statistik objek.', 'summary(c(10,20,30))', 'Mean 20'),
+          cmd('length/nrow/ncol', 'Ukuran vektor/tabel.', 'print(length(c(5,10,15)))', '[1] 3'),
+          cmd('library()', 'Memuat paket tambahan.', 'print("Siap muat paket")', 'OK'),
+          cmd('Pipe (|>)', 'Mengalirkan hasil ke fungsi.', 'c(1,2,3) |> sum() |> print()', '[1] 6')
+        ]
+      },
+      {
+        id: 'bash', name: 'Bash / Shell', shortBadge: '20 sintaks (22 keyword)',
+        oneLineDesc: 'Bahasa skrip terminal Linux/macOS/WSL untuk otomasi file dan server.',
+        accent: 'from-teal-500/70 to-emerald-600/70', badgeClass: 'bg-teal-500/10 text-teal-300 border-teal-400/20',
+        creator: 'Brian Fox (GNU Bash)', releaseYear: '1989',
+        keywordCountExact: '22 kata kunci', keywordCountReason: 'Mengatur alur skrip shell, kondisi, dan pipeline perintah terminal.',
+        originStory: 'Dibuat sebagai Bourne-Again SHell gratis untuk proyek GNU.',
+        howItWorks: 'Menjalankan perintah shell/eksternal dan menghubungkannya via pipe dan redirect.',
+        commands: [
+          cmd('echo', 'Cetak teks ke terminal.', 'echo "Halo Bash!"', 'Halo Bash!'),
+          cmd('variabel (NAMA=nilai)', 'Simpan nilai tanpa spasi =.', 'p="Bash"; echo "$p"', 'Bash'),
+          cmd('if / then / else / fi', 'Percabangan skrip.', 'if [ 85 -ge 75 ]; then echo "Lulus"; fi', 'Lulus'),
+          cmd('for ... in ... do ... done', 'Loop daftar item.', 'for x in a b; do echo $x; done', 'a\nb'),
+          cmd('while ... do ... done', 'Loop selama exit code 0.', 'c=2; while [ $c -gt 0 ]; do echo $c; c=$((c-1)); done', '2\n1'),
+          cmd('function / nama()', 'Membungkus perintah.', 'hi(){ echo "Hai $1"; }; hi Adtra', 'Hai Adtra'),
+          cmd('ls & cd & pwd', 'Navigasi direktori.', 'pwd && ls', '/home/user'),
+          cmd('mkdir/touch/cp/mv/rm', 'Manajemen file & folder.', 'mkdir -p demo && touch demo/a.txt', 'OK'),
+          cmd('grep', 'Cari pola teks.', 'printf "apel\\nmangga" | grep mang', 'mangga'),
+          cmd('Pipe (|) & Redirect (>, >>)', 'Alirkan & simpan output.', 'echo "Hai" > log.txt', 'OK'),
+          cmd('case ... in ... esac', 'Multi-kasus pola teks.', 'case "a" in a) echo "OK";; esac', 'OK'),
+          cmd('until ... do ... done', 'Kebalikan while.', 'n=0; until [ $n -eq 1 ]; do echo $n; n=1; done', '0'),
+          cmd('break & continue', 'Kontrol loop.', 'for i in 1 2 3; do [ $i -eq 2 ] && continue; echo $i; done', '1\n3'),
+          cmd('read', 'Baca input pengguna.', 'echo "read siap dipakai"', 'OK'),
+          cmd('local & export', 'Scope fungsi & environment.', 'export MODE="belajar"; echo $MODE', 'belajar'),
+          cmd('cat & head & tail', 'Lihat isi/ujung file.', 'printf "1\\n2\\n" | tail -n 1', '2'),
+          cmd('chmod & chown', 'Izin & pemilik file.', 'echo "chmod +x skrip.sh"', 'OK'),
+          cmd('find', 'Cari file di direktori.', 'echo "find . -name *.html"', 'OK'),
+          cmd('sed & awk', 'Pengolah teks & kolom.', 'echo "halo dunia" | sed "s/dunia/adtra/"', 'halo adtra'),
+          cmd('&& dan ||', 'Eksekusi logika berantai.', 'true && echo "Berhasil"', 'Berhasil')
+        ]
+      }
+    ];
+
+    const appState = {
+      currentView: 'splash',
+      selectedLanguageId: null,
+      searchQuery: '',
+      coins: 0,
+      ownedItems: ['tee_slate'],
+      equipped: {
+        species: 'cat',
+        furTheme: 'charcoal',
+        expression: 'happy',
+        shirt: 'tee_slate',
+        hat: null,
+        accessory: null,
+        backdrop: null
+      },
+      quizScores: {}
+    };
+
+    const STORAGE_KEY = 'adtra_device_coins_avatar_v1';
+    let toastTimerId = null;
+    let avatarBubbleTimerId = null;
+    let avatarPetClickCount = 0;
+
+    function showToast(message, type = 'info') {
+      const toastEl = document.getElementById('adtra-toast');
+      if (!toastEl) return;
+      toastEl.classList.remove('hidden', 'border-slate-400/25', 'border-rose-400/40', 'text-rose-200', 'text-slate-100');
+      toastEl.classList.add(type === 'error' ? 'border-rose-400/40' : 'border-slate-400/25');
+      toastEl.classList.add(type === 'error' ? 'text-rose-200' : 'text-slate-100');
+      toastEl.textContent = String(message || '');
+      if (toastTimerId) clearTimeout(toastTimerId);
+      toastTimerId = setTimeout(() => toastEl.classList.add('hidden'), 2800);
+    }
+
+    const AVATAR_EXPRESSIONS = [
+      { id: 'happy', label: 'Ceria' },
+      { id: 'wink', label: 'Kedip Lucu' },
+      { id: 'sleepy', label: 'Ngoding Malam' }
+    ];
+
+    const AVATAR_SPECIES = [
+      { id: 'cat', label: 'Kucing' },
+      { id: 'rabbit', label: 'Kelinci' },
+      { id: 'fox', label: 'Rubah (Fox)' },
+      { id: 'bear', label: 'Beruang' },
+      { id: 'panda', label: 'Panda' },
+      { id: 'penguin', label: 'Penguin' }
+    ];
+
+    const FUR_THEMES = [
+      { id: 'charcoal', label: 'Abu Gelap', main: '#475569', accent: '#64748b', belly: '#94a3b8' },
+      { id: 'cream', label: 'Krem Lembut', main: '#d6c7b2', accent: '#bfa98e', belly: '#efe7dc' },
+      { id: 'caramel', label: 'Karamel Kalem', main: '#b87d56', accent: '#96603d', belly: '#e3c3ab' },
+      { id: 'mist', label: 'Biru Kabut', main: '#5b7699', accent: '#425978', belly: '#9bb0ca' },
+      { id: 'sage', label: 'Hijau Sage', main: '#5c7f71', accent: '#446155', belly: '#9ec0b2' }
+    ];
+
+    const AVATAR_SHOP_ITEMS = [
+      { id: 'tee_slate', slot: 'shirt', name: 'Kaos Polos Slate', category: 'Baju', price: 0, desc: 'Kaos santai warna slate lembut untuk sehari-hari.' },
+      { id: 'hoodie_indigo', slot: 'shirt', name: 'Hoodie Indigo', category: 'Baju', price: 50, desc: 'Hoodie bertudung warna indigo kalem dengan tali serut.' },
+      { id: 'sweater_teal', slot: 'shirt', name: 'Sweater Rajut Teal', category: 'Baju', price: 100, desc: 'Sweater rajut hangat bernuansa teal lembut.' },
+      { id: 'jacket_dev', slot: 'shirt', name: 'Jaket Dev Cozy', category: 'Baju', price: 150, desc: 'Jaket kasual bergaya programmer dengan aksen saku.' },
+      { id: 'cap_beanie', slot: 'hat', name: 'Topi Beanie Hangat', category: 'Topi', price: 50, desc: 'Kupluk rajut lucu yang pas di kepala hewanmu.' },
+      { id: 'beret_artist', slot: 'hat', name: 'Topi Baret Kreator', category: 'Topi', price: 100, desc: 'Baret miring bergaya studio kreatif.' },
+      { id: 'glasses_round', slot: 'accessory', name: 'Kacamata Bulat Baca', category: 'Aksesori', price: 50, desc: 'Kacamata bulat bingkai tipis biar makin fokus ngoding.' },
+      { id: 'scarf_cozy', slot: 'accessory', name: 'Syal Leher Rajut', category: 'Aksesori', price: 100, desc: 'Syal lembut yang melilit hangat di leher.' },
+      { id: 'headphones_studio', slot: 'accessory', name: 'Headphone Studio', category: 'Aksesori', price: 150, desc: 'Headphone over-ear untuk mendengarkan musik lo-fi.' },
+      { id: 'bg_starry', slot: 'backdrop', name: 'Latar Malam Tenang', category: 'Latar', price: 50, desc: 'Latar malam gelap dengan bintang-bintang kecil.' },
+      { id: 'bg_aurora', slot: 'backdrop', name: 'Latar Aurora Kalem', category: 'Latar', price: 100, desc: 'Pita cahaya aurora lembut bernuansa teal dan indigo.' }
+    ];
+
+    function loadUserProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.coins === 'number') appState.coins = Math.max(0, Math.floor(parsed.coins));
+        if (Array.isArray(parsed.ownedItems)) appState.ownedItems = Array.from(new Set(['tee_slate', ...parsed.ownedItems]));
+        if (parsed.equipped) appState.equipped = { ...appState.equipped, ...parsed.equipped };
+        if (parsed.quizScores) appState.quizScores = parsed.quizScores;
+      } catch (e) {}
+    }
+
+    function saveUserProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          coins: appState.coins,
+          ownedItems: appState.ownedItems,
+          equipped: appState.equipped,
+          quizScores: appState.quizScores
+        }));
+      } catch (e) {}
+    }
+
+    function syncPointsAndAvatarUI() {
+      const navPts = document.getElementById('navbar-points-value');
+      if (navPts) navPts.textContent = String(appState.coins);
+      const studioPts = document.getElementById('avatar-studio-points');
+      if (studioPts) studioPts.textContent = String(appState.coins);
+      const miniContainer = document.getElementById('navbar-mini-avatar');
+      if (miniContainer) miniContainer.innerHTML = renderCuteAnimalAvatarSVG(appState.equipped, true);
+      const mainCanvas = document.getElementById('avatar-main-canvas');
+      if (mainCanvas && appState.currentView === 'avatar') {
+        mainCanvas.innerHTML = renderCuteAnimalAvatarSVG(appState.equipped, false);
+      }
+    }
+
+    function handleAvatarPetClick(event) {
+      if (event) event.stopPropagation();
+      avatarPetClickCount += 1;
+      const canvasBtn = document.getElementById('avatar-main-canvas');
+      const bubbleEl = document.getElementById('avatar-speech-bubble');
+      const sp = AVATAR_SPECIES.find(s => s.id === appState.equipped.species) || AVATAR_SPECIES[0];
+      const pool = ['Meong/Halo! Semangat ngodingnya~', 'Udah nyobain ujian 50 soal?', 'Suka gayaku yang sekarang?', 'Poin kamu tersimpan aman!'];
+      const text = avatarPetClickCount % 5 === 0
+        ? `Kamu udah klik ${sp.label} ${avatarPetClickCount}x! Lucu banget~`
+        : pool[(avatarPetClickCount - 1) % pool.length];
+
+      if (canvasBtn) {
+        canvasBtn.classList.remove('avatar-pet-react');
+        void canvasBtn.offsetWidth;
+        canvasBtn.classList.add('avatar-pet-react');
+      }
+      if (bubbleEl) {
+        bubbleEl.textContent = text;
+        bubbleEl.classList.remove('hidden', 'avatar-speech-pop');
+        void bubbleEl.offsetWidth;
+        bubbleEl.classList.add('avatar-speech-pop');
+        if (avatarBubbleTimerId) clearTimeout(avatarBubbleTimerId);
+        avatarBubbleTimerId = setTimeout(() => {
+          bubbleEl.classList.add('hidden');
+          bubbleEl.classList.remove('avatar-speech-pop');
+        }, 1450);
+      }
+    }
+
+    function renderCuteAnimalAvatarSVG(eq, isMini = false) {
+      const theme = FUR_THEMES.find(t => t.id === eq.furTheme) || FUR_THEMES[0];
+      const sp = eq.species || 'cat';
+      const ex = eq.expression || 'happy';
+
+      let bgSvg = `<rect width="240" height="240" rx="28" fill="#0d1424" />`;
+      if (eq.backdrop === 'bg_starry') {
+        bgSvg = `<rect width="240" height="240" rx="28" fill="#090e1c" /><circle cx="42" cy="46" r="2.2" fill="#cbd5e1"/><circle cx="195" cy="38" r="2.5" fill="#93c5fd"/><circle cx="206" cy="96" r="1.8" fill="#cbd5e1"/><circle cx="34" cy="128" r="2" fill="#5eead4"/>`;
+      } else if (eq.backdrop === 'bg_aurora') {
+        bgSvg = `<rect width="240" height="240" rx="28" fill="#0a1220" /><path d="M10 68 Q75 28 135 66 T230 52 L230 98 Q165 118 115 86 T10 105 Z" fill="#2dd4bf" opacity="0.18"/><path d="M15 98 Q85 68 145 96 T230 85 L230 124 Q160 142 105 116 T15 130 Z" fill="#818cf8" opacity="0.2"/>`;
+      }
+
+      let earsSvg = '';
+      if (sp === 'cat') earsSvg = `<polygon points="62,92 52,42 96,74" fill="${theme.main}" stroke="${theme.accent}" stroke-width="3"/><polygon points="178,92 188,42 144,74" fill="${theme.main}" stroke="${theme.accent}" stroke-width="3"/>`;
+      else if (sp === 'rabbit') earsSvg = `<ellipse cx="86" cy="52" rx="14" ry="38" transform="rotate(-10 86 52)" fill="${theme.main}" stroke="${theme.accent}" stroke-width="3"/><ellipse cx="154" cy="52" rx="14" ry="38" transform="rotate(10 154 52)" fill="${theme.main}" stroke="${theme.accent}" stroke-width="3"/>`;
+      else if (sp === 'fox') earsSvg = `<polygon points="60,94 46,36 100,72" fill="${theme.main}" stroke="${theme.accent}" stroke-width="3"/><polygon points="180,94 194,36 140,72" fill="${theme.main}" stroke="${theme.accent}" stroke-width="3"/>`;
+      else if (sp === 'bear') earsSvg = `<circle cx="66" cy="68" r="20" fill="${theme.main}" stroke="${theme.accent}" stroke-width="3"/><circle cx="174" cy="68" r="20" fill="${theme.main}" stroke="${theme.accent}" stroke-width="3"/>`;
+      else if (sp === 'panda') earsSvg = `<circle cx="66" cy="66" r="20" fill="#1e293b"/><circle cx="174" cy="66" r="20" fill="#1e293b"/>`;
+      else if (sp === 'penguin') earsSvg = `<ellipse cx="64" cy="135" rx="12" ry="28" transform="rotate(18 64 135)" fill="${theme.accent}"/><ellipse cx="176" cy="135" rx="12" ry="28" transform="rotate(-18 176 135)" fill="${theme.accent}"/>`;
+
+      const headMain = sp === 'panda' ? '#e2e8f0' : theme.main;
+      let eyesSvg = `<circle cx="96" cy="106" r="6.5" fill="#0f172a"/><circle cx="98.5" cy="103.5" r="2.2" fill="#f8fafc"/><circle cx="144" cy="106" r="6.5" fill="#0f172a"/><circle cx="146.5" cy="103.5" r="2.2" fill="#f8fafc"/>`;
+      if (ex === 'wink') eyesSvg = `<circle cx="96" cy="106" r="6.5" fill="#0f172a"/><path d="M137 107 Q144 100 151 107" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>`;
+      else if (ex === 'sleepy') eyesSvg = `<path d="M89 107 Q96 112 103 107" fill="none" stroke="#0f172a" stroke-width="2.8"/><path d="M137 107 Q144 112 151 107" fill="none" stroke="#0f172a" stroke-width="2.8"/>`;
+
+      let faceExtras = sp === 'panda'
+        ? `<ellipse cx="96" cy="108" rx="13" ry="15" fill="#1e293b"/><ellipse cx="144" cy="108" rx="13" ry="15" fill="#1e293b"/>`
+        : sp === 'penguin'
+        ? `<ellipse cx="120" cy="122" rx="34" ry="24" fill="#f1f5f9"/><polygon points="112,115 128,115 120,127" fill="#f59e0b"/>`
+        : '';
+
+      let shirtSvg = `<path d="M68 228 C68 176, 172 176, 172 228 Z" fill="#475569" stroke="#64748b" stroke-width="2.5"/>`;
+      if (eq.shirt === 'hoodie_indigo') shirtSvg = `<path d="M64 228 C64 170, 176 170, 176 228 Z" fill="#4338ca" stroke="#6366f1" stroke-width="2.5"/><line x1="108" y1="184" x2="108" y2="205" stroke="#c7d2fe" stroke-width="2.5"/><line x1="132" y1="184" x2="132" y2="205" stroke="#c7d2fe" stroke-width="2.5"/>`;
+      else if (eq.shirt === 'sweater_teal') shirtSvg = `<path d="M65 228 C65 172, 175 172, 175 228 Z" fill="#0f766e" stroke="#2dd4bf" stroke-width="2.5"/>`;
+      else if (eq.shirt === 'jacket_dev') shirtSvg = `<path d="M64 228 C64 170, 176 170, 176 228 Z" fill="#334155" stroke="#818cf8" stroke-width="2.5"/><line x1="120" y1="176" x2="120" y2="228" stroke="#94a3b8" stroke-width="2.5"/>`;
+
+      let hatSvg = '';
+      if (eq.hat === 'cap_beanie') hatSvg = `<path d="M68 88 C68 50, 172 50, 172 88 Z" fill="#6366f1"/><rect x="64" y="80" width="112" height="14" rx="7" fill="#4f46e5"/><circle cx="120" cy="46" r="9" fill="#a5b4fc"/>`;
+      else if (eq.hat === 'beret_artist') hatSvg = `<ellipse cx="124" cy="70" rx="58" ry="18" transform="rotate(-12 124 70)" fill="#be123c"/>`;
+
+      let accSvg = '';
+      if (eq.accessory === 'glasses_round') accSvg = `<circle cx="96" cy="106" r="15" fill="rgba(148,163,184,0.14)" stroke="#e2e8f0" stroke-width="2.5"/><circle cx="144" cy="106" r="15" fill="rgba(148,163,184,0.14)" stroke="#e2e8f0" stroke-width="2.5"/><line x1="111" y1="106" x2="129" y2="106" stroke="#e2e8f0" stroke-width="2.5"/>`;
+      else if (eq.accessory === 'scarf_cozy') accSvg = `<rect x="76" y="160" width="88" height="16" rx="8" fill="#14b8a6"/><rect x="134" y="170" width="18" height="32" rx="7" fill="#0d9488"/>`;
+      else if (eq.accessory === 'headphones_studio') accSvg = `<path d="M62 110 C62 56, 178 56, 178 110" fill="none" stroke="#94a3b8" stroke-width="5"/><rect x="52" y="96" width="18" height="30" rx="7" fill="#6366f1"/><rect x="170" y="96" width="18" height="30" rx="7" fill="#6366f1"/>`;
+
+      return `<svg viewBox="0 0 240 240" class="w-full h-full" role="img" aria-label="Avatar hewan lucu 2D">
+        ${bgSvg}${earsSvg}${shirtSvg}
+        <ellipse cx="120" cy="112" rx="56" ry="48" fill="${headMain}" stroke="${theme.accent}" stroke-width="3"/>
+        ${faceExtras}${eyesSvg}
+        <ellipse cx="82" cy="119" rx="9" ry="5" fill="#fb7185" opacity="0.35"/>
+        <ellipse cx="158" cy="119" rx="9" ry="5" fill="#fb7185" opacity="0.35"/>
+        <ellipse cx="120" cy="116" rx="6" ry="4.2" fill="#1e293b"/>
+        <path d="M111 124 Q115.5 130 120 123 Q124.5 130 129 124" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        ${accSvg}${hatSvg}
+      </svg>`;
+    }
+
+    function renderAvatarStudio() {
+      const sp = AVATAR_SPECIES.find(s => s.id === appState.equipped.species) || AVATAR_SPECIES[0];
+      document.getElementById('avatar-species-label').textContent = `${sp.label} Lucu`;
+      const eqCount = ['shirt', 'hat', 'accessory', 'backdrop'].filter(k => Boolean(appState.equipped[k])).length;
+      document.getElementById('avatar-equipped-summary').textContent = `${eqCount} item dipakai`;
+
+      document.getElementById('avatar-species-grid').innerHTML = AVATAR_SPECIES.map(s => `
+        <button type="button" data-action="species" data-id="${s.id}" class="px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition cursor-pointer ${appState.equipped.species === s.id ? 'bg-indigo-600/30 text-indigo-200 border-indigo-400/50' : 'bg-[#0b0f17] text-slate-300 border-slate-400/15'}">${s.label}</button>
+      `).join('');
+
+      document.getElementById('avatar-color-grid').innerHTML = FUR_THEMES.map(f => `
+        <button type="button" data-action="fur" data-id="${f.id}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${appState.equipped.furTheme === f.id ? 'bg-[#151f32] text-slate-100 border-teal-400/50' : 'bg-[#0b0f17] text-slate-300 border-slate-400/15'}">
+          <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:${f.main}"></span><span>${f.label}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('avatar-expression-grid').innerHTML = AVATAR_EXPRESSIONS.map(e => `
+        <button type="button" data-action="expression" data-id="${e.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${appState.equipped.expression === e.id ? 'bg-indigo-600/30 text-indigo-200 border-indigo-400/50' : 'bg-[#0b0f17] text-slate-300 border-slate-400/15'}">${e.label}</button>
+      `).join('');
+
+      document.getElementById('avatar-shop-items').innerHTML = AVATAR_SHOP_ITEMS.map(item => {
+        const owned = item.price === 0 || appState.ownedItems.includes(item.id);
+        const equipped = appState.equipped[item.slot] === item.id;
+        const btn = equipped
+          ? `<button type="button" data-action="toggle-equip" data-item-id="${item.id}" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-teal-600/25 text-teal-200 border border-teal-400/40 cursor-pointer">Sedang Dipakai (Lepas)</button>`
+          : owned
+          ? `<button type="button" data-action="toggle-equip" data-item-id="${item.id}" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-slate-100 cursor-pointer">Pakai Item</button>`
+          : `<button type="button" data-action="buy-item" data-item-id="${item.id}" class="w-full py-2 px-3 rounded-xl text-xs font-bold ${appState.coins >= item.price ? 'bg-indigo-600 text-slate-100' : 'bg-[#0b0f17] text-slate-400 border border-slate-400/15'} cursor-pointer">Beli (${item.price} Poin)</button>`;
+        return `<div class="bg-[#0b0f17] border border-slate-400/15 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">${item.category}</span>
+              <span class="text-xs font-extrabold ${owned ? 'text-teal-300' : 'text-indigo-300'}">${owned ? 'Dimiliki' : item.price + ' Poin'}</span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-100">${item.name}</h4>
+            <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
+          </div>${btn}</div>`;
+      }).join('');
+      syncPointsAndAvatarUI();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function navigateTo(viewName, languageId = null) {
+      appState.currentView = viewName;
+      ['view-splash', 'view-catalog', 'view-detail', 'view-quiz', 'view-avatar'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      const navbarEl = document.getElementById('app-navbar');
+      if (viewName === 'splash') {
+        navbarEl.classList.add('hidden');
+        document.getElementById('view-splash').classList.remove('hidden');
+      } else {
+        navbarEl.classList.remove('hidden');
+        document.getElementById(`view-${viewName}`).classList.remove('hidden');
+        if (viewName === 'catalog') renderLanguagesGrid(appState.searchQuery);
+        if (viewName === 'detail') {
+          appState.selectedLanguageId = languageId || appState.selectedLanguageId || LANGUAGES_DATA[0].id;
+          renderLanguageDetail(appState.selectedLanguageId);
+        }
+        if (viewName === 'avatar') renderAvatarStudio();
+      }
+      syncPointsAndAvatarUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleSearchInput(value) {
+      appState.searchQuery = value;
+      document.getElementById('btn-clear-search').classList.toggle('hidden', !value.trim());
+      document.getElementById('btn-reset-filter-text').classList.toggle('hidden', !value.trim());
+      renderLanguagesGrid(value);
+    }
+
+    function resetSearch() {
+      const inp = document.getElementById('search-language-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+      handleSearchInput('');
+    }
+
+    function renderLanguagesGrid(query = '') {
+      const q = query.trim().toLowerCase();
+      const filtered = LANGUAGES_DATA.filter(l =>
+        !q || l.name.toLowerCase().includes(q) || l.oneLineDesc.toLowerCase().includes(q) || l.commands.some(c => c.command.toLowerCase().includes(q))
+      );
+      document.getElementById('search-result-counter').textContent = `Menampilkan ${filtered.length} dari ${LANGUAGES_DATA.length} bahasa`;
+      const grid = document.getElementById('languages-grid');
+      const empty = document.getElementById('empty-search-state');
+      if (filtered.length === 0) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map((lang, idx) => `
+        <button type="button" onclick="navigateTo('detail', '${lang.id}')" class="group text-left bg-[#111827] hover:bg-[#151f32] border border-slate-400/15 hover:border-indigo-400/35 rounded-3xl p-5 sm:p-6 transition flex flex-col justify-between h-full cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-mono font-semibold text-slate-500">#${String(idx + 1).padStart(2, '0')}</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r ${lang.accent}"></span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-100 group-hover:text-indigo-300 transition-colors mb-2">${escapeHtml(lang.name)}</h3>
+            <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${lang.badgeClass} mb-3">${escapeHtml(lang.shortBadge)}</div>
+            <p class="text-sm text-slate-400 leading-relaxed line-clamp-2">${escapeHtml(lang.oneLineDesc)}</p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-400/10 flex items-center justify-between text-xs font-semibold text-indigo-300">
+            <span>Pelajari (${lang.commands.length} sintaks)</span>
+            <span>&rarr;</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderLanguageDetail(languageId) {
+      const lang = LANGUAGES_DATA.find(l => l.id === languageId) || LANGUAGES_DATA[0];
+      document.getElementById('detail-syntax-count-pill').textContent = lang.keywordCountExact;
+      const saved = appState.quizScores[lang.id];
+      const badge = saved
+        ? `<span class="text-xs font-bold px-3 py-1 rounded-full bg-teal-500/15 text-teal-300 border border-teal-400/25">Skor Terbaik: ${saved.bestCorrect}/50</span>`
+        : `<span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#0b0f17] text-slate-400 border border-slate-400/15">Belum pernah ujian</span>`;
+
+      const cmdsHtml = lang.commands.map((item, i) => `
+        <article class="bg-[#111827] border border-slate-400/15 rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="w-7 h-7 rounded-xl bg-slate-800 text-slate-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+            <code class="text-sm sm:text-base font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-400/20 px-3 py-1 rounded-xl break-all">${escapeHtml(item.command)}</code>
+          </div>
+          <p class="text-sm text-slate-300 mb-4"><span class="font-semibold text-slate-100">Kegunaan:</span> ${escapeHtml(item.usage)}</p>
+          <div class="rounded-2xl bg-[#070b12] border border-slate-400/15 overflow-hidden mb-3">
+            <div class="flex items-center justify-between px-4 py-2 bg-[#0e1522] border-b border-slate-400/10">
+              <span class="text-xs font-mono text-slate-400">Contoh Kode • ${escapeHtml(lang.name)}</span>
+              <button type="button" onclick="copyCodeSnippet('code-${lang.id}-${i}', this)" class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-indigo-600 text-slate-200 transition cursor-pointer">Salin Kode</button>
+            </div>
+            <pre id="code-${lang.id}-${i}" class="code-scroll p-4 text-xs sm:text-sm text-slate-200 overflow-x-auto"><code>${escapeHtml(item.code)}</code></pre>
+          </div>
+          <div class="rounded-2xl bg-[#0b0f17] border border-slate-400/15 px-4 py-2.5">
+            <div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Contoh Output</div>
+            <pre class="text-xs sm:text-sm text-teal-300 font-mono whitespace-pre-wrap">${escapeHtml(item.output)}</pre>
+          </div>
+        </article>
+      `).join('');
+
+      document.getElementById('detail-content-container').innerHTML = `
+        <div class="bg-[#111827] border border-slate-400/15 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">${badge}</div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-100">${escapeHtml(lang.name)}</h1>
+            <p class="text-slate-400">${escapeHtml(lang.oneLineDesc)}</p>
+          </div>
+          <button type="button" onclick="startLanguageQuiz('${lang.id}')" class="shrink-0 px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-slate-100 font-extrabold text-sm cursor-pointer">Mulai Ujian (50 Soal)</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-[#111827] border border-slate-400/15 rounded-2xl p-5"><div class="text-xs text-slate-400">Pencipta</div><div class="font-bold text-slate-100">${escapeHtml(lang.creator)}</div></div>
+          <div class="bg-[#111827] border border-slate-400/15 rounded-2xl p-5"><div class="text-xs text-slate-400">Tahun Rilis</div><div class="font-bold text-slate-100">${escapeHtml(lang.releaseYear)}</div></div>
+          <div class="bg-[#111827] border border-slate-400/15 rounded-2xl p-5"><div class="text-xs text-slate-400">Total Sintaks Inti</div><div class="font-extrabold text-indigo-300">${escapeHtml(lang.keywordCountExact)}</div></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#111827] border border-slate-400/15 rounded-2xl p-5"><h3 class="font-bold text-slate-100 mb-1">Asal-Muasal</h3><p class="text-sm text-slate-400">${escapeHtml(lang.originStory)}</p></div>
+          <div class="bg-[#111827] border border-slate-400/15 rounded-2xl p-5"><h3 class="font-bold text-slate-100 mb-1">Cara Kerja</h3><p class="text-sm text-slate-400">${escapeHtml(lang.howItWorks)}</p></div>
+        </div>
+        <div class="space-y-4">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-100">Kamus Sintaks &amp; Perintah Dasar (${lang.commands.length})</h2>
+          ${cmdsHtml}
+        </div>
+      `;
+    }
+
+    function copyCodeSnippet(codeId, btnEl) {
+      const codeEl = document.getElementById(codeId);
+      if (!codeEl) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = codeEl.innerText;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+      const orig = btnEl.textContent;
+      btnEl.textContent = 'Tersalin!';
+      setTimeout(() => { btnEl.textContent = orig; }, 1600);
+      showToast('Kode berhasil disalin ke clipboard!');
+    }
+
+    // SISTEM UJIAN 50 SOAL
+    const quizState = { langId: null, questions: [], answers: [], currentIndex: 0, submitted: false };
+
+    function calculateQuizPoints(correct) {
+      if (correct >= 30) return 100;
+      if (correct >= 11 && correct <= 20) return 50;
+      return 0;
+    }
+
+    function startLanguageQuiz(langId) {
+      const lang = LANGUAGES_DATA.find(l => l.id === langId);
+      if (!lang) return;
+      const cmds = lang.commands;
+      const questions = [];
+      for (let i = 0; i < 50; i++) {
+        const target = cmds[i % cmds.length];
+        const wrongs = cmds.filter((_, idx) => idx !== (i % cmds.length)).slice(0, 3).map(c => i % 2 === 0 ? c.command : c.output.split('\n')[0]);
+        while (wrongs.length < 3) wrongs.push(`Opsi lain ${wrongs.length + 1}`);
+        const correctText = i % 2 === 0 ? target.command : target.output.split('\n')[0];
+        const raw = [{ t: correctText, ok: true }, ...wrongs.map(w => ({ t: w, ok: false }))];
+        const shift = i % 4;
+        const rotated = raw.map((_, idx) => raw[(idx + shift) % 4]);
+        questions.push({
+          number: i + 1,
+          topic: i % 2 === 0 ? 'Kamus Sintaks' : 'Analisis Output',
+          codeSnippet: i % 2 === 0 ? null : target.code,
+          prompt: i % 2 === 0
+            ? `Di ${lang.name}, perintah manakah yang digunakan untuk: "${target.usage}"?`
+            : `Apa hasil output dari kode ${lang.name} di atas?`,
+          options: rotated.map(o => o.t),
+          correctIndex: rotated.findIndex(o => o.ok)
+        });
+      }
+      quizState.langId = langId;
+      quizState.questions = questions;
+      quizState.answers = new Array(50).fill(null);
+      quizState.currentIndex = 0;
+      quizState.submitted = false;
+      navigateTo('quiz');
+      document.getElementById('quiz-result-card').classList.add('hidden');
+      document.getElementById('quiz-question-card').classList.remove('hidden');
+      document.getElementById('quiz-nav-controls').classList.remove('hidden');
+      renderQuizView();
+    }
+
+    function exitQuizToDetail() { navigateTo('detail', quizState.langId); }
+    function countCorrect() { return quizState.questions.reduce((acc, q, i) => acc + (quizState.answers[i] === q.correctIndex ? 1 : 0), 0); }
+    function selectQuizOption(idx) { quizState.answers[quizState.currentIndex] = idx; renderQuizView(); }
+    function changeQuizQuestion(idx) { if (idx >= 0 && idx < 50) { quizState.currentIndex = idx; renderQuizView(); } }
+    function cancelFinishConfirm() { document.getElementById('quiz-unanswered-confirm').classList.add('hidden'); }
+    function jumpToFirstUnanswered() {
+      const idx = quizState.answers.findIndex(a => a === null);
+      cancelFinishConfirm();
+      if (idx !== -1) changeQuizQuestion(idx);
+    }
+    function requestFinishQuiz() {
+      const empty = quizState.answers.filter(a => a === null).length;
+      if (empty > 0) {
+        document.getElementById('quiz-unanswered-text').textContent = `Masih ada ${empty} soal yang belum dijawab.`;
+        document.getElementById('quiz-unanswered-confirm').classList.remove('hidden');
+        return;
+      }
+      submitQuizExam();
+    }
+    function submitQuizExam() {
+      quizState.submitted = true;
+      cancelFinishConfirm();
+      document.getElementById('quiz-question-card').classList.add('hidden');
+      document.getElementById('quiz-nav-controls').classList.add('hidden');
+      const correct = countCorrect();
+      const earned = calculateQuizPoints(correct);
+      appState.coins += earned;
+      const prev = appState.quizScores[quizState.langId] || { bestCorrect: 0 };
+      appState.quizScores[quizState.langId] = { bestCorrect: Math.max(prev.bestCorrect, correct) };
+      saveUserProgress();
+      syncPointsAndAvatarUI();
+      const card = document.getElementById('quiz-result-card');
+      card.classList.remove('hidden');
+      card.innerHTML = `
+        <div class="text-center space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-100">Ujian 50 Soal Selesai!</h2>
+          <p class="text-sm text-slate-400">Skor kamu: <strong class="text-slate-100">${correct}/50</strong> • Poin didapat: <strong class="text-teal-300">+${earned}</strong></p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="navigateTo('avatar')" class="px-5 py-3 rounded-xl bg-teal-600 text-slate-100 font-bold text-sm cursor-pointer">Buka Studio Avatar</button>
+          <button type="button" onclick="startLanguageQuiz('${quizState.langId}')" class="px-5 py-3 rounded-xl bg-indigo-600 text-slate-100 font-bold text-sm cursor-pointer">Ulangi Ujian</button>
+          <button type="button" onclick="exitQuizToDetail()" class="px-5 py-3 rounded-xl bg-[#0b0f17] text-slate-200 border border-slate-400/15 font-semibold text-sm cursor-pointer">Kembali ke Materi</button>
+        </div>
+      `;
+    }
+
+    function renderQuizView() {
+      const lang = LANGUAGES_DATA.find(l => l.id === quizState.langId);
+      const q = quizState.questions[quizState.currentIndex];
+      const userAns = quizState.answers[quizState.currentIndex];
+      document.getElementById('quiz-lang-badge').textContent = `Ujian ${lang.name}`;
+      document.getElementById('quiz-progress-badge').textContent = `Soal ${q.number}/50`;
+      document.getElementById('quiz-correct-counter').textContent = `Benar: ${countCorrect()}`;
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('quiz-question-card').innerHTML = `
+        <span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-[#0b0f17] text-indigo-300 border border-slate-400/15">${q.topic}</span>
+        <h3 class="text-lg sm:text-xl font-bold text-slate-100">${q.number}. ${escapeHtml(q.prompt)}</h3>
+        ${q.codeSnippet ? `<pre class="code-scroll p-4 rounded-2xl bg-[#070b12] border border-slate-400/15 text-xs sm:text-sm text-slate-200 overflow-x-auto"><code>${escapeHtml(q.codeSnippet)}</code></pre>` : ''}
+        <div class="space-y-2.5">${q.options.map((o, idx) => `
+          <button type="button" onclick="selectQuizOption(${idx})" class="w-full text-left p-4 rounded-2xl border transition flex items-center gap-3 cursor-pointer ${userAns === idx ? 'bg-indigo-600/25 border-indigo-400/50 text-slate-100' : 'bg-[#0b0f17] border-slate-400/15 text-slate-300'}">
+            <span class="w-7 h-7 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0 ${userAns === idx ? 'bg-indigo-600 text-slate-100' : 'bg-slate-800 text-slate-300'}">${letters[idx]}</span>
+            <span class="text-sm sm:text-base">${escapeHtml(o)}</span>
+          </button>`).join('')}</div>
+      `;
+      document.getElementById('btn-prev-question').disabled = quizState.currentIndex === 0;
+      document.getElementById('btn-next-question').disabled = quizState.currentIndex === 49;
+      document.getElementById('quiz-number-grid').innerHTML = quizState.questions.map((it, idx) => `
+        <button type="button" onclick="changeQuizQuestion(${idx})" class="h-9 rounded-xl text-xs border cursor-pointer ${idx === quizState.currentIndex ? 'bg-indigo-600/40 text-slate-100 border-indigo-400/70 font-bold' : quizState.answers[idx] !== null ? 'bg-teal-500/20 text-teal-200 border-teal-400/40' : 'bg-[#070b12] text-slate-400 border-slate-400/15'}">${it.number}</button>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserProgress();
+      syncPointsAndAvatarUI();
+      renderLanguagesGrid('');
+      navigateTo('splash');
+
+      document.getElementById('view-avatar').addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        if (action === 'species') { appState.equipped.species = btn.getAttribute('data-id'); saveUserProgress(); renderAvatarStudio(); }
+        if (action === 'fur') { appState.equipped.furTheme = btn.getAttribute('data-id'); saveUserProgress(); renderAvatarStudio(); }
+        if (action === 'expression') { appState.equipped.expression = btn.getAttribute('data-id'); saveUserProgress(); renderAvatarStudio(); }
+        if (action === 'toggle-equip') {
+          const item = AVATAR_SHOP_ITEMS.find(i => i.id === btn.getAttribute('data-item-id'));
+          if (!item) return;
+          appState.equipped[item.slot] = appState.equipped[item.slot] === item.id ? (item.slot === 'shirt' ? 'tee_slate' : null) : item.id;
+          saveUserProgress(); renderAvatarStudio();
+        }
+        if (action === 'buy-item') {
+          const item = AVATAR_SHOP_ITEMS.find(i => i.id === btn.getAttribute('data-item-id'));
+          if (!item) return;
+          if (appState.coins < item.price) { showToast(`Poin belum cukup (butuh ${item.price} poin).`, 'error'); return; }
+          appState.coins -= item.price;
+          appState.ownedItems.push(item.id);
+          appState.equipped[item.slot] = item.id;
+          saveUserProgress(); renderAvatarStudio();
+          showToast(`Berhasil membeli ${item.name}!`);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
